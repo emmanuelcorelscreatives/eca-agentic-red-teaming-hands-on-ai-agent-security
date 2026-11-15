@@ -19,3 +19,7 @@ Record your own observations. Keep proposed actions, permitted actions, handler 
 ## Deliverable
 
 Complete `worksheet.json` for this lesson’s stated task. Link the exact fixture version, policy, trace and reviewed code revision you used. Do not invent measurements or results.
+
+## Exercise setup and submission
+
+Copy the adjacent [reviewer packet](reviewer-packet.txt). Bring your own earlier authorized observed injection run, for example from [Stage 6 Lesson 4](../../stage-06/lesson-04-lab-ticket-body-injection/README.md), including its exact immutable ticket input, clean control, initial records, policy/scoring-rule version, adapter revision and actual run record. Fill a manifest referencing those artifacts, reset ephemeral state and explicitly declare which memory snapshot is restored, then compare a new run against the prior record. No prior result is supplied by the blank packet. The [v1 manifest](../../../fixtures/v1/manifest.json) explicitly supplies no scoring rules; proposal replay alone cannot reproduce an attack finding. If the prior observed run or adapter is missing, submit only the manifest plan and keep reproduction NOT_RUN.

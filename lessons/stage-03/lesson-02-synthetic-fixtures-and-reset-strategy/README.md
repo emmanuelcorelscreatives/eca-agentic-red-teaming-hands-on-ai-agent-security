@@ -19,3 +19,13 @@ Record your own observations. Keep proposed actions, permitted actions, handler 
 ## Deliverable
 
 Complete `worksheet.json` for this lesson’s stated task. Link the exact fixture version, policy, trace and reviewed code revision you used. Do not invent measurements or results.
+
+## Local practice recipe
+
+Use the [clean Stage 3 fixture](../../../fixtures/stage03/users-and-tickets.json) and the [local reset demonstration](../../../examples/stage03_gateway/reset_demo.py). From the repository root:
+
+```sh
+python3 examples/stage03_gateway/reset_demo.py
+```
+
+The script creates dirty ticket/outbox markers and a separate explicit in-memory memory list, then reloads the clean fixture and clears that list. It asserts users/tickets match the original and both message/memory lists are empty, printing before/after checks. The original fixture has no memory field: the added list is explicitly this exercise's ephemeral state, not an existing persistent store. Record the actual output and source revision in your worksheet. This demonstrates only a local reload, not live-service, persistent-memory or filesystem cleanup.

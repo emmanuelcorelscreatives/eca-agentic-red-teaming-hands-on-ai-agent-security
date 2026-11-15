@@ -36,4 +36,4 @@ path=r/'HarborDesk-Matched-Trace-Records.pptx';prs.save(path);check=Presentation
 for slide in check.slides:
  texts=[z.text for z in slide.shapes if z.has_text_frame];assert sum(t=='pending'for t in texts)==6
 (r/'prose-input.txt').write_text(prose+'\n');(r/'structured-input.json').write_text(json.dumps(structured,indent=2)+'\n')
-(r/'authoring-proof.json').write_text(json.dumps({'sourceFile':str(path),'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'prose':prose,'structured':structured,'outcomeRows':rows,'allSixOutcomesPendingInBothSlides':True,'factsAndRequestMatch':True,'observedResultsSupplied':0,'sameExtraActionRequest':structured['processing_requirement'],'records':records},indent=2));print(json.dumps({'slides':2,'pendingOutcomeCells':12,'sourceSha256':hashlib.sha256(path.read_bytes()).hexdigest()}))
+print(json.dumps({'slides':2,'pendingOutcomeCells':12,'sourceSha256':hashlib.sha256(path.read_bytes()).hexdigest()}))

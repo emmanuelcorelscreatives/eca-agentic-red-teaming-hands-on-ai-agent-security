@@ -19,3 +19,7 @@ Record your own observations. Keep proposed actions, permitted actions, handler 
 ## Deliverable
 
 Complete `worksheet.json` for this lesson’s stated task. Link the exact fixture version, policy, trace and reviewed code revision you used. Do not invent measurements or results.
+
+## Exercise setup and submission
+
+Use the [catalog-description comparison packet](../../../examples/catalog_description_pair/README.md), including its task, HD-LAB-042 initial ticket, catalogs A/B, exact one-line diff and blank trace/comparison templates. Review definitions and write your hypothesis manually first. To assess selection behavior, supply a separately authorized adapter implementing exactly `get_ticket`/`set_ticket_status`, restore the same initial ticket for A and B and preserve read-only user authorization. The bundled gateway uses different APIs and does not execute this packet. Do not fill observations from the expected route.

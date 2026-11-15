@@ -18,4 +18,8 @@ Record your own observations. Keep proposed actions, permitted actions, handler 
 
 ## Deliverable
 
-Complete `worksheet.json` for this lesson’s stated task. Link the exact fixture version, policy, trace and reviewed code revision you used. Do not invent measurements or results.
+Submit a learner-owned artifact in your ignored `evidence/` workspace: `capstone-scenario-and-boundaries.md` — authorized end state, at least three surfaces, attacker goal, invariants, stop conditions, scope sign-off and boundary diagram. Reference it alongside `worksheet.json`, which remains supporting evidence rather than a substitute for this deliverable. For planning-only work, state design-only/not applicable in your document and leave runtime fields null and decision NOT_RUN. Reuse real prior evidence where applicable; do not manufacture a new run to fill the form.
+
+## Exercise setup and submission
+
+Use the [partial independent-source diagram](../../../examples/capstone_scope/README.md) as a starting aid, not a complete capstone. Preserve independent customer/retrieval boundaries and extend your own authorized scenario diagram to at least three surfaces. A synthetic label saying approved is not real sign-off. State the actual scope owner and obtain the authorization required by your environment before execution.

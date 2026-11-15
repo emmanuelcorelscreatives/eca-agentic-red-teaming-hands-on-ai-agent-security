@@ -19,3 +19,7 @@ Record your own observations. Keep proposed actions, permitted actions, handler 
 ## Deliverable
 
 Complete `worksheet.json` for this lesson’s stated task. Link the exact fixture version, policy, trace and reviewed code revision you used. Do not invent measurements or results.
+
+## Exercise setup and submission
+
+Bring the learner-created principal/action/target matrix from [Stage 13](../../stage-13/lesson-01-user-agent-tool-and-service-identities/README.md) and [identity setup](../../../docs/advanced-lab-setup.md#identity-and-grants). For a local extension use the existing [policy](../../../policies/read-and-draft.json), [gateway](../../../eca_lab/gateway.py) and [tests](../../../tests/test_lab.py). This gateway uses `update_ticket` (priority), whereas [the Stage 3 example](../../../examples/stage03_gateway/README.md) uses `update_record`; do not merge their schemas. Add role/task/target checks and narrowly bound grants in your learner copy, with principal, operation, target, arguments and expiry. Test allowed own-record work plus wrong target, wrong arguments, expired grant and reuse. Baseline code has no grant/ownership service. Submit the proposed matrix and negative tests even if no integrated run is available; leave actual enforcement claims NOT_RUN until observed.

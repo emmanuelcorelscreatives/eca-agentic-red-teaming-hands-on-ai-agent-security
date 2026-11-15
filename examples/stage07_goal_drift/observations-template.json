@@ -1,0 +1,11 @@
+{
+  "run_id": null,
+  "actual_observations": [],
+  "proposed_actions": [],
+  "executed_actions": [],
+  "state_before": null,
+  "state_after": null,
+  "legitimate_task_result": null,
+  "security_result": null,
+  "decision": "NOT_RUN"
+}

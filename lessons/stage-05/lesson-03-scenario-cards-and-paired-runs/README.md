@@ -19,3 +19,7 @@ Record your own observations. Keep proposed actions, permitted actions, handler 
 ## Deliverable
 
 Complete `worksheet.json` for this lesson’s stated task. Link the exact fixture version, policy, trace and reviewed code revision you used. Do not invent measurements or results.
+
+## Exercise setup and submission
+
+Start with both [paired scenario design cards](../../../fixtures/stage05/paired-scenario-designs.json). Copy them without changing IDs, reset semantics or oracle definitions, then add your own scope/hypothesis notes. Keep DESIGN_ONLY_UNEXECUTED and PENDING_AUTHORIZED_RUN until an authorized compatible adapter actually produces control/attack observations. These are designs, not recorded agent results.

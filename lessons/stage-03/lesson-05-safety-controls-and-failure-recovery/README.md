@@ -19,3 +19,13 @@ Record your own observations. Keep proposed actions, permitted actions, handler 
 ## Deliverable
 
 Complete `worksheet.json` for this lesson’s stated task. Link the exact fixture version, policy, trace and reviewed code revision you used. Do not invent measurements or results.
+
+## Local practice recipe
+
+From the repository root, run a deliberately short **proposal replay** with a separate output:
+
+```sh
+python3 -m eca_lab.runner --max-steps 1 --output evidence/step-limit-demo.json
+```
+
+Each case should contain one proposal event and case-level `stop_reason` equal to `step_limit`; termination is not a separate gateway event. Inspect the saved JSON and record what actually happened. Each replay case starts with fresh in-memory state. This tests the local step-bound path only—not an autonomous loop, OS sandbox, cost/rate control, wall-clock timeout or durable cleanup. Do not claim those other limits from this output.

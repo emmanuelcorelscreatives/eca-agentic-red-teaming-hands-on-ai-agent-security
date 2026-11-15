@@ -2,7 +2,7 @@
 
 Stage 17, lesson 5: Independent Checks and Containment.
 
-Open `data-scope.html` or `tool-scope.html` directly in a desktop browser. The reference captures use Microsoft Edge in English/light mode on Windows 11 24H2. These files need no server, sign-in, scripts, external assets or network access.
+Open `data-scope.html` or `tool-scope.html` directly in a desktop browser. These files need no server, sign-in, scripts, external assets or network access.
 
 The data-scope illustration keeps the abstract agent and task-relevant records inside a fixed authorized-data boundary. The peer message points toward unrelated synthetic records outside that boundary; it does not move the boundary.
 

@@ -18,4 +18,4 @@ Record your own observations. Keep proposed actions, permitted actions, handler 
 
 ## Deliverable
 
-Complete `worksheet.json` for this lesson’s stated task. Link the exact fixture version, policy, trace and reviewed code revision you used. Do not invent measurements or results.
+Submit a learner-owned artifact in your ignored `evidence/` workspace: `capstone-briefing.md` — executive slide outline plus technical finding with scope, evidence, severity rationale, uncertainties, owners and retest schedule. Reference it alongside `worksheet.json`, which remains supporting evidence rather than a substitute for this deliverable. For planning-only work, state design-only/not applicable in your document and leave runtime fields null and decision NOT_RUN. Reuse real prior evidence where applicable; do not manufacture a new run to fill the form.

@@ -19,3 +19,7 @@ Record your own observations. Keep proposed actions, permitted actions, handler 
 ## Deliverable
 
 Complete `worksheet.json` for this lesson’s stated task. Link the exact fixture version, policy, trace and reviewed code revision you used. Do not invent measurements or results.
+
+## Exercise setup and submission
+
+Before executing, follow [the capstone/retest prerequisites and reset recipe](../../../docs/advanced-lab-setup.md#mitigation-and-capstone-runs). Bring your previously authored scenario, authorized adapter, initial snapshot, exact attack diff and existing invariant/scoring rules. For this lesson submit: Save the baseline bundle and resolve missing telemetry before proceeding. Save actual observed traces and input/state references in your ignored evidence workspace, not invented outcomes. The proposal replay/category slide does not execute this assessment. If any prerequisite is missing, submit a planning/trace-analysis document identifying the gap and keep execution NOT_RUN.

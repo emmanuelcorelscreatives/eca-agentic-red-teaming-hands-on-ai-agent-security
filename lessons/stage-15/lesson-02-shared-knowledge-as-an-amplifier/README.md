@@ -19,3 +19,7 @@ Record your own observations. Keep proposed actions, permitted actions, handler 
 ## Deliverable
 
 Complete `worksheet.json` for this lesson’s stated task. Link the exact fixture version, policy, trace and reviewed code revision you used. Do not invent measurements or results.
+
+## Exercise setup and submission
+
+Open the [existing conditional-reach deck](../../../examples/shared_knowledge_reach/README.md) in a compatible viewer; no Python installation is needed to open it. Draw your own conditional reach map separating ticket snippets, stale/revised/unknown article copies and later tasks. Label access/retrieval/influence as conditional until evidenced, not observed propagation.

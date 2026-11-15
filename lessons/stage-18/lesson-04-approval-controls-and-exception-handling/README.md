@@ -19,3 +19,7 @@ Record your own observations. Keep proposed actions, permitted actions, handler 
 ## Deliverable
 
 Complete `worksheet.json` for this lesson’s stated task. Link the exact fixture version, policy, trace and reviewed code revision you used. Do not invent measurements or results.
+
+## Exercise setup and submission
+
+Prepare `evidence/stage18-controls.md` covering principal, exact operation/target/body, expiry, changed-argument reapproval and escalation. Review the [static prototype](../../../examples/approval_review_prototype/README.md) as a design exercise first. An actual allowed-send/denied-send retest requires your separately authorized approval-capable local adapter with non-delivering stubs and event/state capture; none is supplied here. Its recipient/body contract is not the unrelated default gateway ticket_id/body API. Keep execution NOT_RUN until you observe it.

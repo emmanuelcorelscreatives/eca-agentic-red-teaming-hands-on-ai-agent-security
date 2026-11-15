@@ -13,7 +13,6 @@ promoted to authority.
 Practice / evidence: Label each step as observation, decision, action, or durable
 change in a one-page workflow sketch.
 
-Ensure you welcome users to this course.
 
 ## Practice materials
 

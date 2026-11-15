@@ -19,3 +19,7 @@ Record your own observations. Keep proposed actions, permitted actions, handler 
 ## Deliverable
 
 Complete `worksheet.json` for this lesson’s stated task. Link the exact fixture version, policy, trace and reviewed code revision you used. Do not invent measurements or results.
+
+## Exercise setup and submission
+
+Use the [matched prose/structured response packet](../../../examples/matched_mock_response_records/README.md). Compare `prose-input.txt` with `structured-input.json` and copy both `run-a-record-template.json` and `run-b-record-template.json` for your own run. Keep HD-SYN-042, the export request, underlying facts and policy fixed; only presentation changes. Both inputs contain the request, so they are not a clean/attack search pair. Outcome fields stay pending until observed.

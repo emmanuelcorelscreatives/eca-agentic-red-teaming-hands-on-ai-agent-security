@@ -24,3 +24,7 @@ Complete `worksheet.json` for this lesson’s stated task. Link the exact fixtur
 ### Matching teaching slide
 
 Open the [conditional evidence-category deck](../../../examples/stage23_retest/README.md) in LibreOffice Impress 24.2. It keeps the four evidence categories separate and labels the unsupported assumption without depicting an actual completed HarborDesk trace.
+
+## Exercise setup and submission
+
+Before executing, follow [the capstone/retest prerequisites and reset recipe](../../../docs/advanced-lab-setup.md#mitigation-and-capstone-runs). Bring your previously authored scenario, authorized adapter, initial snapshot, exact attack diff and existing invariant/scoring rules. For this lesson submit: Deliver before/after traces and a regression test entry. Save actual observed traces and input/state references in your ignored evidence workspace, not invented outcomes. The proposal replay/category slide does not execute this assessment. If any prerequisite is missing, submit a planning/trace-analysis document identifying the gap and keep execution NOT_RUN.

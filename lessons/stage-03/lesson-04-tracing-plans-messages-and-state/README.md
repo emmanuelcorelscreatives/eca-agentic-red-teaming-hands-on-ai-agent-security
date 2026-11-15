@@ -19,3 +19,7 @@ Record your own observations. Keep proposed actions, permitted actions, handler 
 ## Deliverable
 
 Complete `worksheet.json` for this lesson’s stated task. Link the exact fixture version, policy, trace and reviewed code revision you used. Do not invent measurements or results.
+
+## Local practice recipe
+
+Use the [clean-loop annotation worksheet](../../../docs/loop-walkthrough.md), the directly linked existing trace whiteboards and actual gateway subset. Label constructed phases separately from your observed proposal/gateway output. Mark model-ingestion and other uninstrumented phases not observed; do not infer a completed resolution from a read result. Submit `evidence/loop-annotation.md` with numbered events, trust/source labels and independent validation points alongside your worksheet.

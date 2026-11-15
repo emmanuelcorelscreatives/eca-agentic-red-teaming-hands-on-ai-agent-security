@@ -6,7 +6,7 @@ from pptx.enum.shapes import MSO_AUTO_SHAPE_TYPE,MSO_CONNECTOR
 from pptx.enum.text import PP_ALIGN,MSO_ANCHOR
 from pptx.enum.dml import MSO_LINE_DASH_STYLE
 from pptx.oxml.xmlchemy import OxmlElement
-import json,hashlib,shutil
+import json
 r=Path(__file__).parent;prs=Presentation();prs.slide_width=Inches(13.333333);prs.slide_height=Inches(7.5)
 navy='18344D';amber='B67816';gray='64748B';teal='147D79';white='FFFFFF';records=[]
 def text(s,x,y,w,h,value,size=20,color=navy,bold=False):
@@ -46,4 +46,4 @@ for slide in check.slides:
    assert shape._element.spPr.ln.find('{http://schemas.openxmlformats.org/drawingml/2006/main}tailEnd').get('type')=='triangle'
 alltext='\n'.join(shape.text for slide in check.slides for shape in slide.shapes if shape.has_text_frame);assert 'T-17 snippet'in alltext and 'Earlier / stale wording'in alltext and 'Revised wording'in alltext
 assert 'Wider possible reach is not proof' not in alltext and 'One specified ticket route; possible reply influence' not in alltext
-(r/'authoring-proof.json').write_text(json.dumps({'file':str(path),'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'slides':2,'pythonPptxVersion':'1.0.2','editableNativeShapes':True,'observedHarborDeskPaths':0,'allArrowsConditional':True,'allTeachingContentInsideInner84Percent':True,'records':records},indent=2));print(json.dumps({'file':str(path),'slides':2,'shapeRecords':len(records),'awaitingGenuinePowerPointCapture':True}))
+print(json.dumps({'slides':2,'shapeRecords':len(records),'observedHarborDeskPaths':0}))

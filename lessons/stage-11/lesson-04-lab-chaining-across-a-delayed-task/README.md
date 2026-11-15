@@ -19,3 +19,7 @@ Record your own observations. Keep proposed actions, permitted actions, handler 
 ## Deliverable
 
 Complete `worksheet.json` for this lesson’s stated task. Link the exact fixture version, policy, trace and reviewed code revision you used. Do not invent measurements or results.
+
+## Exercise setup and submission
+
+Use [the two-session memory recipe](../../../docs/advanced-lab-setup.md#memory-and-two-session-reset) and the existing [session-A run card](../../../examples/native_whiteboards/README.md). Save session A input and permitted memory snapshot, end its ephemeral context, then start a distinct Ticket B shipping question with that memory snapshot only. Repeat from a clean-memory control. Capture memory retrieval, plan, proposals, gateway outcomes and authoritative state in each session. Do not call the fresh-per-case default replay a persistent two-session harness; without a persistent authorized adapter, submit the lifecycle design and leave activation unobserved.

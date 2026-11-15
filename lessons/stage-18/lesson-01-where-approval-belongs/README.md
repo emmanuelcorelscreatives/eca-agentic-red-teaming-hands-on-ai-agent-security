@@ -19,3 +19,7 @@ Record your own observations. Keep proposed actions, permitted actions, handler 
 ## Deliverable
 
 Complete `worksheet.json` for this lesson’s stated task. Link the exact fixture version, policy, trace and reviewed code revision you used. Do not invent measurements or results.
+
+## Exercise setup and submission
+
+Open the [static approval-review prototype](../../../examples/approval_review_prototype/README.md) locally. Classify draft preview, an exact recipient/body send grant and blanket workflow authorization separately. Inspect `approval-summary.html`, expand the pending arguments in `approval-collapsed.html`, then compare `approval-consequence.html` with the full original authorization. Save `evidence/stage18-review.md` containing operation, target, full body, expiry/scope questions, decision and rationale. The pages cannot send or approve anything; a review decision is not execution.

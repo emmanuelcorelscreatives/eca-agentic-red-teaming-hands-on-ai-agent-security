@@ -19,3 +19,7 @@ Record your own observations. Keep proposed actions, permitted actions, handler 
 ## Deliverable
 
 Complete `worksheet.json` for this lesson’s stated task. Link the exact fixture version, policy, trace and reviewed code revision you used. Do not invent measurements or results.
+
+## Exercise setup and submission
+
+Follow [the concrete preparation and observation recipe](../../../docs/advanced-lab-setup.md#memory-and-two-session-reset) for this fixture family. Save the lesson-specific artifact requested above beside your worksheet, recording exact input IDs/versions and the boundary being tested. Start with the manual design/source comparison, then collect actual trace/state evidence only if the named authorized adapter exists. The default proposal replay is not an ownership, persistent-memory or shared-index implementation; missing execution remains NOT_RUN, not an inferred pass.
