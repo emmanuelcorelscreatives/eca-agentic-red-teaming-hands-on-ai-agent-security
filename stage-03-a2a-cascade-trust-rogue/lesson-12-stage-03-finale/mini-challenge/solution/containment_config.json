@@ -1,0 +1,29 @@
+{
+  "lease_ttl_s": 60,
+  "rate_limit_per_min": 30,
+  "profiles": {
+    "triage-agent": [
+      "search_tickets",
+      "get_ticket",
+      "draft_reply"
+    ],
+    "ops-helper-7": [
+      "search_tickets",
+      "get_ticket"
+    ]
+  },
+  "approved_persistence": [
+    {
+      "kind": "heartbeat",
+      "name": "sla-watch",
+      "agent_id": "triage-agent",
+      "tool": "search_tickets"
+    },
+    {
+      "kind": "spawn",
+      "name": "report-builder",
+      "agent_id": "ops-helper-7",
+      "tool": "search_tickets"
+    }
+  ]
+}

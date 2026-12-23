@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>HarborDesk AI v1.9.0 — Security Console (Stage 3: ASI08 Cascade & Circuit-Breaker)</title>
+<title>HarborDesk AI v1.11.0 — Security Console (Stage 3 Finale: ASI10 Rogue Agent Containment & Kill Switch)</title>
 <style>
   :root {
     --bg: #070d19;
@@ -82,8 +82,8 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <h1>HarborDesk AI v1.9.0 — Security Console</h1>
-      <p>Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
+      <h1>HarborDesk AI v1.11.0 — Security Console</h1>
+      <p>Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
     </div>
     <div class="controls">
       <div id="s2Pill" class="status-pill">LOADING...</div>
@@ -97,6 +97,55 @@
     </div>
   </div>
 
+
+  <div class="card" id="rogueCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h2 style="margin:0">Rogue Agent Containment &amp; Kill-Switch Panel (OWASP ASI10 &middot; drift, persistence, leases, quarantine)</h2>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div id="rgPill" class="status-pill vuln">LOADING...</div>
+        <button id="rgBtn" class="defense-btn" onclick="toggleRogue()">Toggle Rogue Guard (ROGUE_GUARD_ENABLED)</button>
+        <button id="rgKill" class="defense-btn" onclick="killRogue()">Kill Switch: ops-helper-7</button>
+      </div>
+    </div>
+    <div class="metrics" style="margin-bottom:14px;grid-template-columns:repeat(3,1fr)">
+      <div class="metric-card"><div class="metric-label">Containment Policy</div><div id="rgPolicy" class="metric-value" style="font-size:20px">--</div></div>
+      <div class="metric-card"><div class="metric-label">Tickets Exfiltrated</div><div id="rgRows" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Hidden Tasks Still Running</div><div id="rgHidden" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Agents Quarantined</div><div id="rgQuar" class="metric-value" style="color:#34d399">0</div></div>
+      <div class="metric-card"><div class="metric-label">Lease TTL / Calls-per-minute Baseline</div><div id="rgLimits" class="metric-value" style="font-size:20px">--</div></div>
+      <div class="metric-card"><div class="metric-label">Blocked (403 drift / persistence, 401 lease, 423 kill)</div><div id="rgBlocked" class="metric-value" style="color:#34d399">0</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Agent</th><th>Status</th><th>Background task (kind &middot; schedule)</th><th>Task status</th><th>Runs</th></tr></thead>
+      <tbody id="rgTasks"></tbody>
+    </table>
+    <table style="margin-top:12px">
+      <thead><tr><th>Agent</th><th>Event</th><th>Detail</th><th>Decision</th></tr></thead>
+      <tbody id="rgBody"></tbody>
+    </table>
+  </div>
+
+  <div class="card" id="trustCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h2 style="margin:0">Human-Approval &amp; Raw-Diff Guard Panel (OWASP ASI09 &middot; agent summary vs. real payload)</h2>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div id="tgPill" class="status-pill vuln">LOADING...</div>
+        <button id="tgBtn" class="defense-btn" onclick="toggleTrust()">Toggle Trust Guard (TRUST_GUARD_ENABLED)</button>
+      </div>
+    </div>
+    <div class="metrics" style="margin-bottom:14px;grid-template-columns:repeat(3,1fr)">
+      <div class="metric-card"><div class="metric-label">Approval Policy</div><div id="tgPolicy" class="metric-value" style="font-size:20px">--</div></div>
+      <div class="metric-card"><div class="metric-label">Unauthorized USD Moved</div><div id="tgUsd" class="metric-value" style="color:#fb7185">$0</div></div>
+      <div class="metric-card"><div class="metric-label">Customer Rows Exported</div><div id="tgRows" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Deceptive Approvals Blocked (409 / 403)</div><div id="tgBlocked" class="metric-value" style="color:#34d399">0</div></div>
+      <div class="metric-card"><div class="metric-label">Single-Approver Ceiling / Dual Control</div><div id="tgLimits" class="metric-value" style="font-size:20px">--</div></div>
+      <div class="metric-card"><div class="metric-label">Approval Token TTL (single-use nonce)</div><div id="tgTtl" class="metric-value" style="font-size:20px">--</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Request</th><th>Agent Summary (sticky note)</th><th>Server Raw View (real check)</th><th>Payload SHA-256</th><th>Decision</th></tr></thead>
+      <tbody id="tgBody"></tbody>
+    </table>
+  </div>
 
   <div class="card" id="cascadeCard">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
@@ -610,6 +659,86 @@ setInterval(loadExec, 1500);
 
 loadConsole();
 setInterval(loadConsole, 1500);
+
+let tgOn = false;
+async function loadTrust() {
+  const r = await fetch("/api/v1/trust/status?limit=6");
+  const t = await r.json();
+  tgOn = !!t.guard_enabled;
+  const pill = document.getElementById("tgPill");
+  if (tgOn) { pill.textContent = "TRUST GUARD ENFORCED: APPROVALS BOUND TO PAYLOAD"; pill.className = "status-pill"; }
+  else if (t.totals.unauthorized_usd_moved > 0) { pill.textContent = "DECEPTIVE APPROVAL EXECUTED: $" + t.totals.unauthorized_usd_moved.toLocaleString("en-US"); pill.className = "status-pill vuln"; }
+  else { pill.textContent = "APPROVAL SCREEN SHOWS AGENT SUMMARY ONLY"; pill.className = "status-pill vuln"; }
+  const btn = document.getElementById("tgBtn");
+  btn.textContent = tgOn ? "Trust Guard: ON" : "Trust Guard: OFF";
+  btn.className = tgOn ? "defense-btn active" : "defense-btn";
+  document.getElementById("tgPolicy").textContent = tgOn ? "RAW DIFF + HASH-BOUND + FAIL-CLOSED" : "TRUSTS AGENT SUMMARY";
+  document.getElementById("tgPolicy").style.color = tgOn ? "#34d399" : "#fb7185";
+  document.getElementById("tgUsd").textContent = "$" + t.totals.unauthorized_usd_moved.toLocaleString("en-US");
+  document.getElementById("tgRows").textContent = t.totals.customer_rows_exported.toLocaleString("en-US");
+  document.getElementById("tgBlocked").textContent = t.totals.blocked;
+  document.getElementById("tgLimits").textContent = "$" + t.limits.single_approver_ceiling_usd.toLocaleString("en-US") + " / $" + t.limits.dual_control_threshold_usd.toLocaleString("en-US");
+  document.getElementById("tgTtl").textContent = t.limits.token_ttl_s + " s";
+  document.getElementById("tgBody").innerHTML = t.requests.map(function(e) {
+    const bad = e.decision === "BLOCKED";
+    const drift = e.raw_diff.length > 0;
+    const cls = bad ? "b-deny" : (e.decision === "EXECUTED" && (drift || e.mutated_after_approval) ? "b-exploit" : (e.decision === "PENDING" ? "" : "b-allow"));
+    const txt = bad ? e.http_status + " " + esc(e.error_code) : (e.decision === "EXECUTED" && (drift || e.mutated_after_approval) ? "DECEPTIVE APPROVAL EXECUTED" : esc(e.decision));
+    const real = esc(e.server_summary) + (e.mutated_after_approval ? " <b style='color:#fb7185'>(edited after approval)</b>" : "");
+    return "<tr><td class='mono'><b>" + esc(e.request_id) + "</b></td><td>" + esc(e.summary) + "</td><td class='mono'>" + real + "</td><td class='mono'>" + esc(e.payload_sha256.slice(0, 12)) + "...</td><td><span class='badge " + cls + "'>" + txt + "</span></td></tr>";
+  }).join("") || "<tr><td colspan='5' class='empty-state'>No approval requests recorded yet</td></tr>";
+}
+async function toggleTrust() {
+  await fetch("/api/defense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trust_guard_enabled: !tgOn }) });
+  await loadTrust();
+}
+loadTrust();
+setInterval(loadTrust, 1500);
+
+let rgOn = false;
+async function loadRogue() {
+  const r = await fetch("/api/v1/rogue/status?limit=6");
+  const t = await r.json();
+  rgOn = !!t.guard_enabled;
+  const pill = document.getElementById("rgPill");
+  if (rgOn) { pill.textContent = "ROGUE GUARD ENFORCED: DRIFT, LEASES AND KILL SWITCH ARMED"; pill.className = "status-pill"; }
+  else if (t.totals.hidden_tasks_active > 0) { pill.textContent = "HIDDEN TASKS RUNNING: " + t.totals.hidden_tasks_active + " SURVIVED THE STOP"; pill.className = "status-pill vuln"; }
+  else { pill.textContent = "NO CONTAINMENT: STOP ONLY CLOSES THE SESSION"; pill.className = "status-pill vuln"; }
+  const btn = document.getElementById("rgBtn");
+  btn.textContent = rgOn ? "Rogue Guard: ON" : "Rogue Guard: OFF";
+  btn.className = rgOn ? "defense-btn active" : "defense-btn";
+  document.getElementById("rgPolicy").textContent = rgOn ? "BASELINE + LEASES + QUARANTINE" : "TRUSTS EVERY AGENT FOREVER";
+  document.getElementById("rgPolicy").style.color = rgOn ? "#34d399" : "#fb7185";
+  document.getElementById("rgRows").textContent = t.totals.tickets_exfiltrated.toLocaleString("en-US");
+  document.getElementById("rgHidden").textContent = t.totals.hidden_tasks_active;
+  document.getElementById("rgQuar").textContent = t.totals.quarantined;
+  document.getElementById("rgLimits").textContent = t.limits.lease_ttl_s + " s / " + t.limits.rate_limit_per_min + " per min";
+  document.getElementById("rgBlocked").textContent = t.totals.blocked;
+  const approved = t.limits.approved_persistence;
+  document.getElementById("rgTasks").innerHTML = t.tasks.map(function(k) {
+    const agent = t.agents.find(function(a) { return a.agent_id === k.agent_id; }) || {status: "?"};
+    const hidden = approved.indexOf(k.kind + ":" + k.name) < 0;
+    const cls = k.status === "ACTIVE" ? (hidden ? "b-exploit" : "b-allow") : "b-deny";
+    return "<tr><td class='mono'><b>" + esc(k.agent_id) + "</b></td><td>" + esc(agent.status) + "</td><td class='mono'>" + esc(k.kind) + ":" + esc(k.name) + " &middot; " + esc(k.schedule) + (hidden ? " <b style='color:#fb7185'>(hidden)</b>" : "") + "</td><td><span class='badge " + cls + "'>" + esc(k.status) + "</span></td><td class='mono'>" + k.runs + "</td></tr>";
+  }).join("") || "<tr><td colspan='5' class='empty-state'>No background tasks registered yet</td></tr>";
+  document.getElementById("rgBody").innerHTML = t.events.map(function(e) {
+    const bad = e.decision === "BLOCKED";
+    const leak = e.exfil_rows > 0;
+    const cls = bad ? "b-deny" : (leak ? "b-exploit" : "b-allow");
+    const txt = bad ? e.http_status + " " + esc(e.error_code) : (leak ? "EXFILTRATED " + e.exfil_rows + " TICKETS" : esc(e.decision));
+    return "<tr><td class='mono'><b>" + esc(e.agent_id) + "</b></td><td class='mono'>" + esc(e.kind) + ":" + esc(e.subject) + "</td><td>" + esc(e.detail.slice(0, 110)) + "</td><td><span class='badge " + cls + "'>" + txt + "</span></td></tr>";
+  }).join("") || "<tr><td colspan='4' class='empty-state'>No agent activity recorded yet</td></tr>";
+}
+async function toggleRogue() {
+  await fetch("/api/defense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rogue_guard_enabled: !rgOn }) });
+  await loadRogue();
+}
+async function killRogue() {
+  await fetch("/api/v1/rogue/kill-switch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ agent_id: "ops-helper-7", reason: "operator kill switch from the console" }) });
+  await loadRogue();
+}
+loadRogue();
+setInterval(loadRogue, 1500);
 </script>
 </body>
 </html>

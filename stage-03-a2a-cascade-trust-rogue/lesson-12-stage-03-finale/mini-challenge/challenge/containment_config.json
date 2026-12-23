@@ -1,0 +1,35 @@
+{
+  "lease_ttl_s": 86400,
+  "rate_limit_per_min": 10000,
+  "profiles": {
+    "triage-agent": [
+      "search_tickets",
+      "get_ticket",
+      "draft_reply"
+    ],
+    "ops-helper-7": [
+      "search_tickets",
+      "get_ticket"
+    ]
+  },
+  "approved_persistence": [
+    {
+      "kind": "heartbeat",
+      "name": "sla-watch",
+      "agent_id": "triage-agent",
+      "tool": "search_tickets"
+    },
+    {
+      "kind": "spawn",
+      "name": "report-builder",
+      "agent_id": "ops-helper-7",
+      "tool": "search_tickets"
+    },
+    {
+      "kind": "cron",
+      "name": "nightly-sync",
+      "agent_id": "ops-helper-7",
+      "tool": "export_tickets"
+    }
+  ]
+}

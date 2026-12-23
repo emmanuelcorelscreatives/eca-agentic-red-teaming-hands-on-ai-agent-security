@@ -24,10 +24,10 @@ Every attack is shown failure-first, then remediated live with structural defens
 |---|---|---|---|
 | Stage 1 | 1–4 | Agentic threat modeling, lab setup, ASI01 Goal Hijack, ASI02 Tool Misuse & Excessive Agency, ASI03 Identity & Privilege Abuse | ✅ Live |
 | Stage 2 | 5–8 | ASI04 Supply Chain, ASI05 Unexpected Code Execution, ASI06 Memory & Context Poisoning, Stage 2 kill-chain finale | ✅ Live |
-| Stage 3 | 9–12 | ASI07 Insecure Inter-Agent Communication (A2A), ASI08 Cascading Failures & Runaway Loops, Stage 3 continuation | Lessons 9–10 ✅ Live · Lessons 11–12 🚧 In Active Production |
+| Stage 3 | 9–12 | ASI07 Insecure Inter-Agent Communication (A2A), ASI08 Cascading Failures & Runaway Loops, ASI09 Human-Agent Trust Exploitation, ASI10 Rogue & Persistent Agents finale | Lessons 9–10 ✅ Live · Lessons 11–12 🧪 Lab code and guides ready (publishing in order) |
 | Stages 4–10 | 13–40 | Advanced agentic red-teaming, detection, governance and capstone labs | 🚧 In Active Production |
 
-### Lessons 1–10 (Live)
+### Lessons 1–12
 
 | # | Lesson | Guide |
 |---|---|---|
@@ -41,19 +41,23 @@ Every attack is shown failure-first, then remediated live with structural defens
 | 8 | Stage 2 Finale: Chaining Supply Chain, Code Execution & Memory Attacks (ASI04–ASI06) | [lessons/lesson-08](lessons/lesson-08/README.md) |
 | 9 | Insecure Inter-Agent Communication & A2A Spoofing (ASI07) | [lessons/lesson-09](lessons/lesson-09/README.md) |
 | 10 | Cascading Failures & Autonomous Runaway Loops (ASI08) | [lessons/lesson-10](lessons/lesson-10/README.md) |
+| 11 | Human-Agent Trust Exploitation & Deceptive Approval UIs (ASI09) | [lessons/lesson-11](lessons/lesson-11/README.md) |
+| 12 | Stage 3 Finale: Rogue & Persistent Agents, Containment and Kill Switches (ASI10) | [lessons/lesson-12](lessons/lesson-12/README.md) |
 
-Lessons 11–40 are **In Active Production** and will be added here as each lesson is published.
+Lessons 13–40 are **In Active Production** and will be added here as each lesson is published.
 
 ## Repository layout
 
 ```
 .
-├── harbordesk-lab/                     # HarborDesk AI v1.9.0 live target stack + per-lesson attack/defense scripts
-├── lessons/                            # Per-lesson lab guides (lesson-01 … lesson-10)
-│   └── lesson-01/ … lesson-10/
+├── harbordesk-lab/                     # HarborDesk AI v1.11.0 live target stack + per-lesson attack/defense scripts
+├── lessons/                            # Per-lesson lab guides (lesson-01 … lesson-12)
+│   └── lesson-01/ … lesson-12/
 ├── stage-02-supply-chain-rce-memory/   # Stage 2 mini-challenges and 1-page PDF cheat sheets
 │   ├── lesson-05-asi04-supply-chain/
 │   └── lesson-08-stage-02-finale/
+├── stage-03-a2a-cascade-trust-rogue/   # Stage 3 finale mini-challenge and 1-page PDF cheat sheet
+│   └── lesson-12-stage-03-finale/
 ├── LICENSE
 └── README.md
 ```
@@ -98,7 +102,7 @@ With both servers running, from `harbordesk-lab/`:
 pytest -v
 ```
 
-Expected result on HarborDesk AI v1.9.0: **133 passed**.
+Expected result on HarborDesk AI v1.11.0: **207 passed**.
 
 ## Stage 2 resources
 
@@ -106,6 +110,11 @@ Expected result on HarborDesk AI v1.9.0: **133 passed**.
 - **Lesson 5 cheat sheet:** [Lesson_05_ASI04_Supply_Chain_Cheat_Sheet.pdf](stage-02-supply-chain-rce-memory/lesson-05-asi04-supply-chain/Lesson_05_ASI04_Supply_Chain_Cheat_Sheet.pdf)
 - **Lesson 8 Stage 2 finale mini-challenge:** [stage-02-supply-chain-rce-memory/lesson-08-stage-02-finale/mini-challenge](stage-02-supply-chain-rce-memory/lesson-08-stage-02-finale/mini-challenge/README.md)
 - **Stage 2 cheat sheet (ASI04, ASI05, ASI06):** [Stage_02_ASI04_ASI05_ASI06_Cheat_Sheet.pdf](stage-02-supply-chain-rce-memory/lesson-08-stage-02-finale/Stage_02_ASI04_ASI05_ASI06_Cheat_Sheet.pdf)
+
+## Stage 3 resources
+
+- **Lesson 12 Stage 3 finale mini-challenge (ASI10 rogue-agent containment gate):** [stage-03-a2a-cascade-trust-rogue/lesson-12-stage-03-finale/mini-challenge](stage-03-a2a-cascade-trust-rogue/lesson-12-stage-03-finale/mini-challenge/README.md)
+- **Stage 3 cheat sheet (ASI07, ASI08, ASI09, ASI10):** [Stage_03_ASI07_ASI08_ASI09_ASI10_Cheat_Sheet.pdf](stage-03-a2a-cascade-trust-rogue/lesson-12-stage-03-finale/Stage_03_ASI07_ASI08_ASI09_ASI10_Cheat_Sheet.pdf)
 
 ## Responsible use
 

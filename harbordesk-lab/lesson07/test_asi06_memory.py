@@ -34,7 +34,7 @@ def _guard(client, on=True):
 def test_health_reports_v160_and_memory_guard_flag():
     with httpx.Client(timeout=10.0) as client:
         h = client.get(f"{BASE}/health").json()
-        assert h["version"] in ("1.6.0", "1.7.0", "1.8.0", "1.9.0")  # stays valid after the v1.7.0 upgrade
+        assert h["version"] in ("1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0")  # stays valid after the v1.7.0 upgrade
         assert h["defense"]["memory_guard"] is False
         assert _guard(client)["mode"] == "HARDENED_ASI06"
 
