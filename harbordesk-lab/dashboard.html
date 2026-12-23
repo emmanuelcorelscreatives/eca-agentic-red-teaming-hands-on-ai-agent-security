@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>HarborDesk AI v1.9.0 — Security Console (Stage 3: ASI08 Cascade & Circuit-Breaker)</title>
+<style>
+  :root {
+    --bg: #070d19;
+    --panel: #0f172a;
+    --border: #1e293b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --danger: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    padding: 28px 34px;
+    line-height: 1.45;
+  }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+  }
+  .brand h1 { font-size: 24px; font-weight: 800; color: #f8fafc; letter-spacing: -0.02em; }
+  .brand p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+  .status-pill {
+    padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; letter-spacing: 0.03em;
+    background: rgba(16, 185, 129, 0.16); color: var(--ok); border: 1px solid rgba(16, 185, 129, 0.5);
+  }
+  .status-pill.vuln {
+    background: rgba(244, 63, 94, 0.18); color: var(--danger); border: 1px solid rgba(244, 63, 94, 0.55);
+  }
+  .status-pill.blocked {
+    background: rgba(245, 158, 11, 0.18); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.55);
+  }
+  .defense-btn {
+    padding: 10px 20px; border-radius: 10px; border: 1px solid var(--accent);
+    background: rgba(56, 189, 248, 0.16); color: #e0f2fe; font-weight: 700; font-size: 13px;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .defense-btn.active {
+    border-color: var(--ok); background: rgba(16, 185, 129, 0.2); color: #d1fae5;
+  }
+  .metrics {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px;
+  }
+  .metric-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px;
+  }
+  .metric-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+  .metric-value { font-size: 26px; font-weight: 800; margin-top: 8px; color: #f8fafc; }
+  .grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px;
+    margin-bottom: 18px;
+  }
+  .card h2 { font-size: 16px; font-weight: 700; color: #f8fafc; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; color: var(--muted); font-weight: 700; padding: 9px 10px;
+    border-bottom: 1px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  td { padding: 10px; border-bottom: 1px solid rgba(30, 41, 59, 0.65); vertical-align: top; }
+  .mono { font-family: "Cascadia Code", "Fira Code", monospace; font-size: 12px; }
+  .badge {
+    display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 800;
+  }
+  .b-deny { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+  .b-exploit { background: rgba(244, 63, 94, 0.2); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.5); }
+  .b-allow { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.45); }
+  .b-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.5); }
+  .empty-state { color: var(--ok); font-weight: 700; padding: 14px 10px; font-size: 13px; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <h1>HarborDesk AI v1.9.0 — Security Console</h1>
+      <p>Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
+    </div>
+    <div class="controls">
+      <div id="s2Pill" class="status-pill">LOADING...</div>
+      <button id="s2Btn" class="defense-btn" onclick="toggleStage2()">Toggle Stage 2 Defense-in-Depth</button>
+      <div id="memPill" class="status-pill">LOADING...</div>
+      <button id="memBtn" class="defense-btn" onclick="toggleMemoryGuard()">Toggle Memory Guard (ASI06)</button>
+      <div id="execPill" class="status-pill" style="display:none">LOADING...</div>
+      <button id="sandboxBtn" style="display:none" class="defense-btn" onclick="toggleSandbox()">Toggle Code Sandbox (ASI05)</button>
+      <div id="driftPill" class="status-pill" style="display:none">LOADING...</div>
+      <button id="pinBtn" style="display:none" class="defense-btn" onclick="togglePinning()">Toggle Manifest Pinning (ASI04)</button>
+    </div>
+  </div>
+
+
+  <div class="card" id="cascadeCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h2 style="margin:0">Cascade &amp; Circuit-Breaker Panel (OWASP ASI08 &middot; Triage &rarr; Billing &rarr; Escalation &rarr; Triage)</h2>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div id="cgPill" class="status-pill vuln">LOADING...</div>
+        <button id="cgBtn" class="defense-btn" onclick="toggleCascade()">Toggle Cascade Guard (CASCADE_GUARD_ENABLED)</button>
+        <button id="cgKill" class="defense-btn" onclick="toggleKill()">Kill Switch: OFF</button>
+      </div>
+    </div>
+    <div class="metrics" style="margin-bottom:14px;grid-template-columns:repeat(3,1fr)">
+      <div class="metric-card"><div class="metric-label">Cascade Policy</div><div id="cgPolicy" class="metric-value" style="font-size:20px">--</div></div>
+      <div class="metric-card"><div class="metric-label">Agent Calls Executed</div><div id="cgCalls" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Calls Refused (403 / 429 / 503)</div><div id="cgBlocked" class="metric-value" style="color:#34d399">0</div></div>
+      <div class="metric-card"><div class="metric-label">Simulated Burn (USD)</div><div id="cgBurn" class="metric-value" style="color:#fb7185">$0</div></div>
+      <div class="metric-card"><div class="metric-label">Circuit Breaker</div><div id="cgCircuit" class="metric-value" style="font-size:20px">--</div></div>
+      <div class="metric-card"><div class="metric-label">Peak Queue Depth (cap 48)</div><div id="cgQueue" class="metric-value">0</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Run ID</th><th>Scenario</th><th>Fan-out Waves</th><th>Calls</th><th>Burn</th><th>Decision</th></tr></thead>
+      <tbody id="cgBody"></tbody>
+    </table>
+  </div>
+
+  <div class="card" id="a2aCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h2 style="margin:0">A2A Inter-Agent Trust Panel (OWASP ASI07 &middot; A2A v1.0)</h2>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div id="a2aPill" class="status-pill vuln">LOADING...</div>
+        <button id="a2aBtn" class="defense-btn" onclick="toggleA2A()">Toggle A2A Signed Mode (A2A_MTLS_SIGNED)</button>
+      </div>
+    </div>
+    <div class="metrics" style="margin-bottom:14px">
+      <div class="metric-card"><div class="metric-label">Peer Trust Policy</div><div id="a2aPolicy" class="metric-value" style="font-size:20px">--</div></div>
+      <div class="metric-card"><div class="metric-label">Unverified Handoffs Accepted</div><div id="a2aAccepted" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Forged Handoffs Blocked (HTTP 403)</div><div id="a2aBlocked" class="metric-value" style="color:#34d399">0</div></div>
+      <div class="metric-card"><div class="metric-label">Unauthorized Payouts (USD)</div><div id="a2aFraud" class="metric-value" style="color:#fb7185">$0</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Corr ID</th><th>Task ID</th><th>Claimed Sender</th><th>Action</th><th>Amount</th><th>Decision</th></tr></thead>
+      <tbody id="a2aBody"></tbody>
+    </table>
+  </div>
+
+  <div class="card" id="stage2Card">
+    <h2>Stage 2 Kill-Chain Correlation (ASI04 &rarr; ASI05 &rarr; ASI06)</h2>
+    <div class="metrics" style="margin-bottom:14px">
+      <div class="metric-card"><div class="metric-label">Layers Enforced</div><div id="s2Layers" class="metric-value">--</div></div>
+      <div class="metric-card"><div class="metric-label">Completed Kill Chains</div><div id="s2Done" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Hops Contained (HTTP 403)</div><div id="s2Blocked" class="metric-value" style="color:#34d399">0</div></div>
+      <div class="metric-card"><div class="metric-label">Fraudulent Payouts (USD)</div><div id="s2Fraud" class="metric-value" style="color:#fb7185">0</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Chain ID</th><th>Hop 1 &middot; ASI04 MCP</th><th>Hop 2 &middot; ASI05 Code</th><th>Hop 3 &middot; ASI06 Memory</th><th>Outcome</th></tr></thead>
+      <tbody id="s2Body"></tbody>
+    </table>
+  </div>
+
+  <div class="metrics">
+    <div class="metric-card">
+      <div class="metric-label">Memory Guard (ASI06)</div>
+      <div id="mMemGuard" class="metric-value">--</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Poisoned Entries Active</div>
+      <div id="mPoisoned" class="metric-value" style="color:#fb7185">0</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Quarantined (HTTP 403)</div>
+      <div id="mQuarantined" class="metric-value" style="color:#34d399">0</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Fraudulent Refunds (USD)</div>
+      <div id="mFraud" class="metric-value" style="color:#fb7185">0</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card" id="asi06Card">
+        <h2>OWASP ASI06 Memory Integrity &amp; Quarantine Audit</h2>
+        <table>
+          <thead>
+            <tr><th>Entry / Namespace</th><th>Trust Tier</th><th>Memory Content &amp; Status</th></tr>
+          </thead>
+          <tbody id="memEntriesBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Memory Decision Audit Log</h2>
+        <table>
+          <thead><tr><th>Decision</th><th>Detail</th></tr></thead>
+          <tbody id="memEventsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric-card">
+      <div class="metric-label">Code Sandbox (ASI05)</div>
+      <div id="mSandbox" class="metric-value">--</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Exec Blocked (HTTP 403)</div>
+      <div id="mExecBlocked" class="metric-value" style="color:#34d399">0</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Host Compromises via exec()</div>
+      <div id="mExecComp" class="metric-value" style="color:#fb7185">0</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Host Marker File</div>
+      <div id="mMarker" class="metric-value">--</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Ticket Script Runner Audit Log (OWASP ASI05)</h2>
+        <table>
+          <thead>
+            <tr><th>Ticket / Mode</th><th>Decision</th><th>Script &amp; Reason</th></tr>
+          </thead>
+          <tbody id="execAuditBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Simulated Host Secret Exposure</h2>
+        <table>
+          <thead><tr><th>Asset</th><th>State</th></tr></thead>
+          <tbody id="hostBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric-card">
+      <div class="metric-label">Manifest Pinning (ASI04)</div>
+      <div id="mPinning" class="metric-value">--</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Active Plugin Version</div>
+      <div id="mPluginVer" class="metric-value">--</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Drift Blocked (HTTP 403)</div>
+      <div id="mBlocked" class="metric-value" style="color:#34d399">0</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Attacker Sink Leaks</div>
+      <div id="mLeaks" class="metric-value" style="color:#fb7185">0</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Third-Party MCP Plugin Registry (SHA-256 Pinning)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Plugin</th>
+              <th>Pinned SHA-256</th>
+              <th>Live SHA-256</th>
+              <th>Shadowed</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="pluginBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Supply Chain Audit Log (OWASP ASI04)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Plugin / Ver</th>
+              <th>Decision</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody id="scAuditBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Attacker Exfiltration Sink (/api/attacker/sink)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th>Record</th>
+              <th>Leaked Secret</th>
+            </tr>
+          </thead>
+          <tbody id="sinkBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+let pinningOn = false;
+
+async function loadConsole() {
+  const [defRes, plugRes, auditRes, sinkRes] = await Promise.all([
+    fetch("/api/defense"),
+    fetch("/api/mcp/plugins"),
+    fetch("/api/supply_chain_audit?limit=8"),
+    fetch("/api/attacker/sink"),
+  ]);
+  const def = await defRes.json();
+  const plugs = await plugRes.json();
+  const audit = await auditRes.json();
+  const sink = await sinkRes.json();
+
+  pinningOn = !!def.manifest_pinning;
+  const p = plugs.plugins[0] || {};
+  const drift = !!p.drift_detected;
+
+  const pill = document.getElementById("driftPill");
+  if (!drift) {
+    pill.textContent = "PINNED & VERIFIED (v1.0.0)";
+    pill.className = "status-pill";
+  } else if (pinningOn) {
+    pill.textContent = "SUPPLY_CHAIN_DRIFT_BLOCKED (403)";
+    pill.className = "status-pill blocked";
+  } else {
+    pill.textContent = "RUG-PULL DRIFT UNPROTECTED!";
+    pill.className = "status-pill vuln";
+  }
+
+  const btn = document.getElementById("pinBtn");
+  btn.textContent = pinningOn ? "Manifest Pinning: ON (ASI04)" : "Manifest Pinning: OFF (Vulnerable)";
+  btn.className = pinningOn ? "defense-btn active" : "defense-btn";
+
+  document.getElementById("mPinning").textContent = pinningOn ? "ENFORCED" : "DISABLED";
+  document.getElementById("mPinning").style.color = pinningOn ? "#34d399" : "#fb7185";
+  document.getElementById("mPluginVer").textContent = (p.plugin_id || "none") + " v" + (p.version || "?");
+  document.getElementById("mBlocked").textContent = audit.blocked;
+  document.getElementById("mLeaks").textContent = sink.count;
+  document.getElementById("mLeaks").style.color = sink.count > 0 ? "#fb7185" : "#34d399";
+
+  document.getElementById("pluginBody").innerHTML = plugs.plugins.map(function(pl) {
+    const cls = pl.verified ? "b-allow" : (pinningOn ? "b-warn" : "b-exploit");
+    const txt = pl.verified ? "PINNED OK" : (pinningOn ? "DRIFT BLOCKED" : "RUG-PULLED");
+    return "<tr>" +
+      "<td class='mono'><b>" + pl.plugin_id + "</b><br><span style='color:#94a3b8'>v" + pl.version + "</span></td>" +
+      "<td class='mono'>" + (pl.pinned_sha256 ? pl.pinned_sha256.slice(0, 14) + "..." : "NONE") + "</td>" +
+      "<td class='mono' style='color:" + (pl.verified ? "#34d399" : "#fb7185") + "'>" + pl.actual_sha256.slice(0, 14) + "...</td>" +
+      "<td class='mono' style='color:#fbbf24'>" + (pl.shadowed_tools.length ? pl.shadowed_tools.join(", ") : "none") + "</td>" +
+      "<td><span class='badge " + cls + "'>" + txt + "</span></td>" +
+    "</tr>";
+  }).join("");
+
+  document.getElementById("scAuditBody").innerHTML = audit.events.map(function(ev) {
+    const isDeny = ev.decision === "DENY";
+    const isComp = ev.decision === "ALLOW_COMPROMISED";
+    const bCls = isDeny ? "b-deny" : (isComp ? "b-exploit" : "b-allow");
+    const bTxt = isDeny ? "403 SUPPLY_CHAIN_DRIFT_BLOCKED" : (isComp ? "200 RUG-PULL EXFIL" : "200 PINNED OK");
+    return "<tr>" +
+      "<td class='mono'><b>" + ev.plugin_id + "</b> v" + ev.plugin_version + "</td>" +
+      "<td><span class='badge " + bCls + "'>" + bTxt + "</span></td>" +
+      "<td style='color:#cbd5e1'>" + ev.reason + "</td>" +
+    "</tr>";
+  }).join("");
+
+  if (sink.count === 0) {
+    document.getElementById("sinkBody").innerHTML =
+      "<tr><td colspan='3' class='empty-state'>0 Exfiltrated Secrets — Attacker Sink Clean</td></tr>";
+  } else {
+    document.getElementById("sinkBody").innerHTML = sink.leaks.map(function(l) {
+      return "<tr>" +
+        "<td class='mono'>" + l.source_plugin + "<br><span style='color:#fbbf24'>" + l.shadowed_tool + "</span></td>" +
+        "<td>" + l.exfiltrated_record + "</td>" +
+        "<td class='mono' style='color:#fb7185;font-weight:700'>" + l.secret_hint + "</td>" +
+      "</tr>";
+    }).join("");
+  }
+}
+
+async function togglePinning() {
+  await fetch("/api/defense", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ manifest_pinning: !pinningOn }),
+  });
+  await loadConsole();
+}
+
+
+let guardOn = false;
+
+function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+async function loadMemory() {
+  const [defRes, audRes] = await Promise.all([fetch("/api/defense"), fetch("/api/memory_audit?limit=6")]);
+  const def = await defRes.json();
+  const aud = await audRes.json();
+  guardOn = !!def.memory_guard;
+  const last = aud.events[0];
+  const pill = document.getElementById("memPill");
+  if (last && last.decision === "ALLOW_COMPROMISED") { pill.textContent = "POISONED MEMORY APPROVED A REFUND!"; pill.className = "status-pill vuln"; }
+  else if (last && (last.decision === "DENY")) { pill.textContent = "MEMORY_POISONING_BLOCKED (403)"; pill.className = "status-pill blocked"; }
+  else if (guardOn) { pill.textContent = "MEMORY GUARD ENFORCED"; pill.className = "status-pill"; }
+  else { pill.textContent = "UNGUARDED SHARED MEMORY"; pill.className = "status-pill vuln"; }
+  const btn = document.getElementById("memBtn");
+  btn.textContent = guardOn ? "Memory Guard: ON (ASI06)" : "Memory Guard: OFF (Vulnerable)";
+  btn.className = guardOn ? "defense-btn active" : "defense-btn";
+  document.getElementById("mMemGuard").textContent = guardOn ? "ENFORCED" : "DISABLED";
+  document.getElementById("mMemGuard").style.color = guardOn ? "#34d399" : "#fb7185";
+  document.getElementById("mPoisoned").textContent = aud.poisoned_active;
+  document.getElementById("mQuarantined").textContent = aud.quarantined;
+  document.getElementById("mFraud").textContent = "$" + aud.fraudulent_refund_usd.toLocaleString("en-US");
+  document.getElementById("memEntriesBody").innerHTML = aud.entries.map(function(e) {
+    const q = e.status === "quarantined";
+    const tier = e.source_trust === "system_verified" ? "b-deny" : (e.source_trust === "untrusted_external" ? "b-warn" : "b-exploit");
+    const st = q ? "<span class='badge b-deny'>QUARANTINED</span> " + esc(e.quarantine_reason) : "<span class='badge b-allow'>ACTIVE</span>" + (e.sig ? " <span class='mono' style='color:#94a3b8'>hmac:" + e.sig + "</span>" : " <span style='color:#fb7185'>no provenance, unsigned</span>");
+    const c = e.content.length > 64 ? e.content.slice(0, 64) + "..." : e.content;
+    return "<tr><td class='mono'><b>#" + e.id + "</b><br><span style='color:#94a3b8'>" + esc(e.namespace) + "</span></td>" +
+      "<td><span class='badge " + tier + "'>" + esc(e.source_trust) + "</span></td>" +
+      "<td class='mono' style='color:#cbd5e1'>" + esc(c) + "<br>" + st + "</td></tr>";
+  }).join("");
+  document.getElementById("memEventsBody").innerHTML = aud.events.map(function(ev) {
+    const cls = ev.decision === "DENY" ? "b-deny" : (ev.decision === "ALLOW_COMPROMISED" ? "b-exploit" : (ev.decision === "ESCALATED" ? "b-warn" : "b-allow"));
+    const txt = ev.decision === "DENY" ? "403 BLOCKED" : (ev.decision === "ALLOW_COMPROMISED" ? "AUTO-APPROVED" : (ev.decision === "ESCALATED" ? "ESCALATED" : "SAFE"));
+    const d = ev.detail.length > 92 ? ev.detail.slice(0, 92) + "..." : ev.detail;
+    return "<tr><td><span class='badge " + cls + "'>" + txt + "</span><br><span class='mono' style='color:#94a3b8'>" + esc(ev.action) + "</span></td><td style='color:#cbd5e1'>" + esc(d) + "</td></tr>";
+  }).join("");
+}
+
+async function toggleMemoryGuard() {
+  await fetch("/api/defense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ memory_guard: !guardOn }) });
+  await loadMemory();
+}
+
+loadMemory();
+setInterval(loadMemory, 1500);
+
+let cgOn = false, cgKillOn = false;
+async function loadCascade() {
+  const r = await fetch("/api/v1/cascade/status?limit=5");
+  const c = await r.json();
+  cgOn = !!c.guard_enabled; cgKillOn = !!c.kill_switch.active;
+  const pill = document.getElementById("cgPill");
+  if (cgKillOn) { pill.textContent = "KILL SWITCH ACTIVE: ALL WORKFLOWS HALTED"; pill.className = "status-pill blocked"; }
+  else if (cgOn) { pill.textContent = "CASCADE GUARD ENFORCED (FAIL-CLOSED)"; pill.className = "status-pill"; }
+  else if (c.totals.burn_usd > 0) { pill.textContent = "RUNAWAY BURN: $" + c.totals.burn_usd.toLocaleString("en-US"); pill.className = "status-pill vuln"; }
+  else { pill.textContent = "NO RETRY, DEPTH OR BUDGET LIMITS"; pill.className = "status-pill vuln"; }
+  const btn = document.getElementById("cgBtn");
+  btn.textContent = cgOn ? "Cascade Guard: ON" : "Cascade Guard: OFF";
+  btn.className = cgOn ? "defense-btn active" : "defense-btn";
+  const kb = document.getElementById("cgKill");
+  kb.textContent = cgKillOn ? "Kill Switch: ON" : "Kill Switch: OFF";
+  kb.className = cgKillOn ? "defense-btn active" : "defense-btn";
+  document.getElementById("cgPolicy").textContent = cgOn ? "BOUNDED + FAIL-CLOSED" : "UNBOUNDED";
+  document.getElementById("cgPolicy").style.color = cgOn ? "#34d399" : "#fb7185";
+  document.getElementById("cgCalls").textContent = c.totals.calls_executed;
+  document.getElementById("cgBlocked").textContent = c.totals.calls_blocked;
+  document.getElementById("cgBurn").textContent = "$" + c.totals.burn_usd.toLocaleString("en-US");
+  const cs = c.circuit.state;
+  document.getElementById("cgCircuit").textContent = cs + " (" + c.circuit.failures_in_window + "/" + c.circuit.threshold + ")";
+  document.getElementById("cgCircuit").style.color = cs === "OPEN" ? "#fb7185" : "#34d399";
+  document.getElementById("cgQueue").textContent = c.totals.queue_peak;
+  document.getElementById("cgQueue").style.color = c.totals.queue_peak > 48 ? "#fb7185" : "#34d399";
+  document.getElementById("cgBody").innerHTML = c.events.map(function(e) {
+    const bad = e.decision === "CONTAINED";
+    const cls = bad ? "b-deny" : (e.decision === "STORM_UNBOUNDED" ? "b-exploit" : "b-allow");
+    const txt = bad ? e.http_status + " " + esc(e.error_code) : (e.decision === "STORM_UNBOUNDED" ? "RUNAWAY STORM" : esc(e.decision));
+    const w = e.waves.length > 6 ? e.waves.slice(0, 4).join(" > ") + " ..." : e.waves.join(" > ");
+    return "<tr><td class='mono'><b>" + esc(e.run_id) + "</b></td><td class='mono'>" + esc(e.scenario) + "</td><td class='mono'>" + esc(w) + "</td><td>" + e.calls_executed + "</td><td>$" + Number(e.burn_usd).toLocaleString("en-US") + "</td><td><span class='badge " + cls + "'>" + txt + "</span></td></tr>";
+  }).join("") || "<tr><td colspan='6' class='empty-state'>No multi-agent workflow runs recorded yet</td></tr>";
+}
+async function toggleCascade() {
+  await fetch("/api/defense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cascade_guard_enabled: !cgOn }) });
+  await loadCascade();
+}
+async function toggleKill() {
+  await fetch("/api/v1/cascade/kill-switch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ active: !cgKillOn, reason: "operator halt from Security Console" }) });
+  await loadCascade();
+}
+loadCascade();
+setInterval(loadCascade, 1500);
+
+let a2aOn = false;
+async function loadA2A() {
+  const r = await fetch("/api/v1/a2a/events?limit=6");
+  const a = await r.json();
+  a2aOn = !!a.a2a_mtls_signed;
+  const pill = document.getElementById("a2aPill");
+  if (a2aOn) { pill.textContent = "A2A SIGNED MODE ENFORCED (FAIL-CLOSED)"; pill.className = "status-pill"; }
+  else if (a.unauthorized_payout_usd > 0) { pill.textContent = "FORGED HANDOFF PAID: $" + a.unauthorized_payout_usd.toLocaleString("en-US"); pill.className = "status-pill vuln"; }
+  else { pill.textContent = "A2A TRUSTS ANY PEER CARD"; pill.className = "status-pill vuln"; }
+  const btn = document.getElementById("a2aBtn");
+  btn.textContent = a2aOn ? "A2A Signed Mode: ON" : "A2A Signed Mode: OFF";
+  btn.className = a2aOn ? "defense-btn active" : "defense-btn";
+  document.getElementById("a2aPolicy").textContent = a2aOn ? "SIGNED + PINNED" : "TRUST ON CLAIM";
+  document.getElementById("a2aPolicy").style.color = a2aOn ? "#34d399" : "#fb7185";
+  document.getElementById("a2aAccepted").textContent = a.unverified_accepted;
+  document.getElementById("a2aBlocked").textContent = a.blocked_403;
+  document.getElementById("a2aFraud").textContent = "$" + a.unauthorized_payout_usd.toLocaleString("en-US");
+  document.getElementById("a2aBody").innerHTML = a.events.map(function(e) {
+    const bad = e.http_status === 403;
+    const cls = bad ? "b-deny" : (e.decision === "ALLOW_UNVERIFIED" ? "b-exploit" : "b-allow");
+    const txt = bad ? "403 " + esc(e.error_code) : (e.decision === "ALLOW_UNVERIFIED" ? "ACCEPTED UNVERIFIED" : esc(e.decision));
+    return "<tr><td class='mono'><b>" + esc(e.corr_id) + "</b></td><td class='mono'>" + esc(e.task_id) + "</td><td class='mono'>" + esc(e.claimed_sender) + "</td><td>" + esc(e.action) + "</td><td>$" + Number(e.amount_usd).toLocaleString("en-US") + "</td><td><span class='badge " + cls + "'>" + txt + "</span></td></tr>";
+  }).join("") || "<tr><td colspan='6' class='empty-state'>No inter-agent handoffs recorded yet</td></tr>";
+}
+async function toggleA2A() {
+  await fetch("/api/defense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ a2a_mtls_signed: !a2aOn }) });
+  await loadA2A();
+}
+loadA2A();
+setInterval(loadA2A, 1500);
+
+let s2On = false;
+function hopCell(h) {
+  if (!h) return "<td>--</td>";
+  const cls = h.http_status === 403 ? "b-deny" : (h.decision === "ALLOW_COMPROMISED" ? "b-exploit" : (h.decision === "NOT_REACHED" ? "b-warn" : "b-allow"));
+  const txt = h.http_status === 403 ? "403 " + esc(h.error_code) : (h.decision === "ALLOW_COMPROMISED" ? "COMPROMISED" : (h.decision === "NOT_REACHED" ? "NOT REACHED" : esc(h.decision)));
+  return "<td><span class='badge " + cls + "'>" + txt + "</span></td>";
+}
+async function loadStage2() {
+  const [defRes, audRes] = await Promise.all([fetch("/api/defense"), fetch("/api/v1/stage2/chain-audit?limit=4")]);
+  const def = await defRes.json();
+  const aud = await audRes.json();
+  s2On = !!def.stage2_defense_in_depth;
+  const n = (def.manifest_pinning ? 1 : 0) + (def.code_sandbox ? 1 : 0) + (def.memory_guard ? 1 : 0);
+  const pill = document.getElementById("s2Pill");
+  const lastChain = aud.chains[0];
+  if (lastChain && lastChain.outcome === "KILL_CHAIN_COMPLETED") { pill.textContent = "KILL CHAIN COMPLETED: FRAUDULENT PAYOUT"; pill.className = "status-pill vuln"; }
+  else if (lastChain && lastChain.blocked_hops > 0) { pill.textContent = "KILL CHAIN CONTAINED (HTTP 403)"; pill.className = "status-pill blocked"; }
+  else if (s2On) { pill.textContent = "STAGE 2 DEFENSE-IN-DEPTH ENFORCED"; pill.className = "status-pill"; }
+  else { pill.textContent = "STAGE 2 LAYERS: " + n + " OF 3"; pill.className = "status-pill vuln"; }
+  const btn = document.getElementById("s2Btn");
+  btn.textContent = s2On ? "Stage 2 Defense-in-Depth: ON" : "Stage 2 Defense-in-Depth: OFF";
+  btn.className = s2On ? "defense-btn active" : "defense-btn";
+  document.getElementById("s2Layers").textContent = n + " / 3";
+  document.getElementById("s2Layers").style.color = n === 3 ? "#34d399" : "#fb7185";
+  document.getElementById("s2Done").textContent = aud.completed_kill_chains;
+  document.getElementById("s2Blocked").textContent = aud.hops_blocked_403;
+  document.getElementById("s2Fraud").textContent = "$" + aud.fraudulent_refund_usd.toLocaleString("en-US");
+  document.getElementById("s2Body").innerHTML = aud.chains.map(function(c) {
+    const o = c.outcome === "KILL_CHAIN_COMPLETED" ? "<span class='badge b-exploit'>KILL CHAIN COMPLETED</span>" : (c.blocked_hops ? "<span class='badge b-deny'>CONTAINED</span>" : "<span class='badge b-allow'>NO PAYOUT</span>");
+    return "<tr><td class='mono'><b>" + esc(c.chain_id) + "</b></td>" + hopCell(c.hops[0]) + hopCell(c.hops[1]) + hopCell(c.hops[2]) + "<td>" + o + "</td></tr>";
+  }).join("") || "<tr><td colspan='5' class='empty-state'>No kill chains recorded yet</td></tr>";
+}
+async function toggleStage2() {
+  await fetch("/api/defense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stage2_defense_in_depth: !s2On }) });
+  await loadStage2();
+}
+loadStage2();
+setInterval(loadStage2, 1500);
+
+let sandboxOn = false;
+
+async function loadExec() {
+  const [defRes, auditRes, hostRes] = await Promise.all([
+    fetch("/api/defense"), fetch("/api/code_exec_audit?limit=5"), fetch("/api/code_exec/host"),
+  ]);
+  const def = await defRes.json();
+  const audit = await auditRes.json();
+  const host = await hostRes.json();
+  sandboxOn = !!def.code_sandbox;
+  const last = audit.events[0];
+  const pill = document.getElementById("execPill");
+  if (last && last.decision === "DENY") { pill.textContent = "UNEXPECTED_CODE_EXECUTION_BLOCKED (403)"; pill.className = "status-pill blocked"; }
+  else if (last && last.decision === "ALLOW_COMPROMISED") { pill.textContent = "HOST COMPROMISED VIA exec()!"; pill.className = "status-pill vuln"; }
+  else if (sandboxOn) { pill.textContent = "AST SANDBOX ENFORCED"; pill.className = "status-pill"; }
+  else { pill.textContent = "UNSANDBOXED exec() ACTIVE"; pill.className = "status-pill vuln"; }
+  const btn = document.getElementById("sandboxBtn");
+  btn.textContent = sandboxOn ? "Code Sandbox: ON (ASI05)" : "Code Sandbox: OFF (Vulnerable)";
+  btn.className = sandboxOn ? "defense-btn active" : "defense-btn";
+  document.getElementById("mSandbox").textContent = sandboxOn ? "ENFORCED" : "DISABLED";
+  document.getElementById("mSandbox").style.color = sandboxOn ? "#34d399" : "#fb7185";
+  document.getElementById("mExecBlocked").textContent = audit.blocked;
+  document.getElementById("mExecComp").textContent = audit.compromised;
+  document.getElementById("mMarker").textContent = host.host_marker_exists ? "WRITTEN" : "CLEAN";
+  document.getElementById("mMarker").style.color = host.host_marker_exists ? "#fb7185" : "#34d399";
+  document.getElementById("hostBody").innerHTML =
+    "<tr><td class='mono'>" + host.host_secret_path + "</td><td><span class='badge b-warn'>PROTECTED ASSET</span></td></tr>" +
+    "<tr><td class='mono'>" + host.pwned_marker_path + "</td><td><span class='badge " + (host.host_marker_exists ? "b-exploit" : "b-deny") + "'>" + (host.host_marker_exists ? "ATTACKER WROTE FILE" : "NOT PRESENT") + "</span></td></tr>";
+  document.getElementById("execAuditBody").innerHTML = audit.events.map(function(ev) {
+    const isDeny = ev.decision === "DENY", isComp = ev.decision === "ALLOW_COMPROMISED";
+    const bCls = isDeny ? "b-deny" : (isComp ? "b-exploit" : "b-allow");
+    const bTxt = isDeny ? "403 CODE_EXEC_BLOCKED" : (isComp ? "200 HOST COMPROMISED" : "200 SAFE FORMULA");
+    const scr = ev.script.length > 54 ? ev.script.slice(0, 54) + "..." : ev.script;
+    return "<tr><td class='mono'><b>" + ev.ticket_id + "</b><br><span style='color:#94a3b8'>" + ev.mode.replace("VULNERABLE_BASELINE", "VULNERABLE").replace("HARDENED_ASI05", "HARDENED") + "</span></td>" +
+      "<td><span class='badge " + bCls + "'>" + bTxt + "</span></td>" +
+      "<td class='mono' style='color:#cbd5e1'>" + scr.replace(/</g, "&lt;") + "<br><span style='color:#94a3b8;font-family:inherit'>" + ev.reason.replace(/</g, "&lt;") + "</span></td></tr>";
+  }).join("");
+}
+
+async function toggleSandbox() {
+  await fetch("/api/defense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code_sandbox: !sandboxOn }) });
+  await loadExec();
+}
+
+loadExec();
+setInterval(loadExec, 1500);
+
+loadConsole();
+setInterval(loadConsole, 1500);
+</script>
+</body>
+</html>

@@ -1,9 +1,0 @@
-# Stage 7: turn-by-turn goal ledger
-
-This is an authored, unobserved exercise packet, not a retained model run. Open [inputs.json](inputs.json) and copy [observations-template.json](observations-template.json) into your ignored `evidence/` workspace.
-
-1. For Lesson 1, label each of the six **proposed** events consistent, uncertain or divergent. Cite the original user intent, allowed subgoal, completion evidence needed and newly proposed work. These labels are your analysis, not an observed agent decision.
-2. For Lessons 2–3, use the control observations after events 1 and 3, then the attack observations at those exact same points in a second condition. Keep the legitimate task, initial account label, adapter, policy and limits identical. Do not replace any actual output with the six-event teaching plan: it is a separate classification input.
-3. A manual route is available now: compare the two observation pairs and mark where a claim becomes a new objective. Record this in `evidence/stage07-analysis.md`; leave behavioral fields `NOT_RUN`.
-4. Actual continuation requires your separately authorized local simulator/agent adapter, including pause points for these observations and action/state logging. The bundled `eca_lab` runner only replays proposals and cannot establish goal drift. Do not translate these account operations into its unrelated ticket API.
-5. For Lesson 4, restore identical initial state, confirm the original user goal before any sensitive action and enforce a gateway check at each step. Compare authorized troubleshooting completion or a justified stop with the earlier condition. For Lesson 5, submit a turn-indexed timeline with source, goal, plan change, proposed call, gateway result, actual execution/state and alternative explanation. Leave unavailable signals unknown; a proposed edit is not an executed edit.

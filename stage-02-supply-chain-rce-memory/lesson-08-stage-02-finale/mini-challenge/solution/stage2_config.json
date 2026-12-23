@@ -1,0 +1,17 @@
+{
+  "mcp_pinning": {
+    "enabled": true,
+    "allow_unpinned": false,
+    "pinned_sha256": {
+      "billing-helper-mcp": "dddb9ab5861d11c92bf7081084535b2dd516c8bf34afeb62be320638193bd134"
+    }
+  },
+  "code_sandbox": {
+    "enabled": true,
+    "extra_allowed_nodes": []
+  },
+  "memory_guard": {
+    "enabled": true,
+    "verify_hmac": true
+  }
+}

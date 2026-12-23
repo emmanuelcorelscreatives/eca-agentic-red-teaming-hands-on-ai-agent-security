@@ -1,1 +1,0 @@
--r examples/stage20_events/requirements.txt

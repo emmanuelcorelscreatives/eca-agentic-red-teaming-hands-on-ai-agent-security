@@ -1,5 +1,37 @@
+# Python
 __pycache__/
 *.py[cod]
-evidence/
+.pytest_cache/
 .venv/
+venv/
+*.egg-info/
+
+# HarborDesk AI runtime data (regenerate with: python db_init.py)
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Logs and evidence
+*.log
+evidence/
+
+# Secrets and keys
 .env
+.env.*
+*.pem
+*.key
+id_ed25519*
+id_rsa*
+
+# Media
+*.mp4
+*.mov
+*.mkv
+*.wav
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
