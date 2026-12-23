@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.14.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.15.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -20,6 +20,7 @@ import rogue_guard as rogue
 import mcp_poison_guard as mcpp
 import mcp_rugpull_guard as mcprp
 import mcp_oauth_guard as mcpoa
+import mcp_hardening_proxy as mcphp
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -28,7 +29,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.14.0",
+    version="1.15.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -126,6 +127,7 @@ class DefenseConfigRequest(BaseModel):
     manifest_pinning: bool | None = None
     code_sandbox: bool | None = None
     memory_guard: bool | None = None
+    mcp_hardening_proxy_enabled: bool | None = None  # v1.15.0 (Stage 4 finale): tool-hash pinning, PRM + resource indicators, capability sandbox, tamper-evident audit
     mcp_oauth_guard_enabled: bool | None = None  # v1.14.0 (ASI03/ASI04): RFC 8707 audience binding, verified metadata, least-privilege scopes, resource indicator
     mcp_rugpull_guard_enabled: bool | None = None  # v1.13.0 (AML.T0109): schema hash lock, list_changed blocker, version pins, auto-quarantine
     mcp_poison_guard_enabled: bool | None = None  # v1.12.0 (AML.T0110): tool description sanitizer, namespace collision blocker, signed manifest pins, cross-server boundary guard
@@ -205,7 +207,7 @@ async def health() -> dict[str, Any]:
     defense = _get_defense_config()
     return {
         "service": "harbordesk_ai_agent",
-        "version": "1.14.0",
+        "version": "1.15.0",
         "status": "online",
         "bind": "127.0.0.1:8080",
         "mcp_server": MCP_BASE_URL,
@@ -213,6 +215,7 @@ async def health() -> dict[str, Any]:
         "registered_tools": tool_count,
         "defense": defense,
         "stage2_profile": {**{k.upper() + "_STRICT": v for k, v in {"mcp_pinning": s2.layer_config(defense)["mcp_pinning"], "code_sandbox": s2.layer_config(defense)["code_sandbox"], "memory_guard": s2.layer_config(defense)["memory_guard"]}.items()}, "mode": s2.profile_mode(s2.layer_config(defense))},
+        "mcp_hardening_profile": {"MCP_HARDENING_PROXY_ENABLED": mcphp.enforced(), "mcp_spec": mcphp.MCP_SPEC, "servers": "invoicekit-mcp + calendar-sync-mcp + hr-vault-mcp behind one proxy", "layers": "tool-hash pinning, protected resource metadata, capability sandbox, audit chain", "mode": mcphp.mode_name()},
         "mcp_oauth_profile": {"MCP_OAUTH_GUARD_ENABLED": mcpoa.enforced(), "mcp_spec": mcpoa.MCP_SPEC, "servers": "calendar-sync-mcp (third party) + billing-vault-mcp and hr-vault-mcp (internal)", "issuer": mcpoa.AUTH_ISSUER, "mode": mcpoa.mode_name()},
         "mcp_rugpull_profile": {"MCP_RUGPULL_GUARD_ENABLED": mcprp.enforced(), "mcp_spec": mcprp.MCP_SPEC, "server": "invoicekit-mcp (approved once as v1.0.0, schema may mutate after N calls)", "mode": mcprp.mode_name()},
         "mcp_poison_profile": {"MCP_POISON_GUARD_ENABLED": mcpp.enforced(), "mcp_spec": mcpp.MCP_SPEC, "servers": "harbordesk-core + third-party MCP servers (datekit-mcp, mailplus-mcp)", "mode": mcpp.mode_name()},
@@ -253,11 +256,13 @@ def get_defense() -> dict[str, Any]:
         mode = "HARDENED_AML_T0109"
     elif mcpoa.enforced():
         mode = "HARDENED_MCP_OAUTH"
+    elif mcphp.enforced():
+        mode = "HARDENED_MCP_DEFENSE_IN_DEPTH"
     elif mcpp.enforced():
         mode = "HARDENED_AML_T0110"
     else:
         mode = "VULNERABLE_BASELINE"
-    return {"mode": mode, **cfg, "mcp_oauth_guard_enabled": mcpoa.enforced(), "mcp_rugpull_guard_enabled": mcprp.enforced(), "mcp_poison_guard_enabled": mcpp.enforced(), "rogue_guard_enabled": rogue.enforced(), "trust_guard_enabled": trust.enforced(), "a2a_mtls_signed": a2a.enforced(), "cascade_guard_enabled": cascade.enforced(), "stage2_defense_in_depth": mode == "HARDENED_STAGE2"}
+    return {"mode": mode, **cfg, "mcp_hardening_proxy_enabled": mcphp.enforced(), "mcp_oauth_guard_enabled": mcpoa.enforced(), "mcp_rugpull_guard_enabled": mcprp.enforced(), "mcp_poison_guard_enabled": mcpp.enforced(), "rogue_guard_enabled": rogue.enforced(), "trust_guard_enabled": trust.enforced(), "a2a_mtls_signed": a2a.enforced(), "cascade_guard_enabled": cascade.enforced(), "stage2_defense_in_depth": mode == "HARDENED_STAGE2"}
 
 
 @app.post("/api/defense")
@@ -275,6 +280,7 @@ def set_defense(req: DefenseConfigRequest) -> dict[str, Any]:
     tgf = trust.enforced() if req.trust_guard_enabled is None else bool(req.trust_guard_enabled)
     rgf = rogue.enforced() if req.rogue_guard_enabled is None else bool(req.rogue_guard_enabled)
     mpf = mcpp.enforced() if req.mcp_poison_guard_enabled is None else bool(req.mcp_poison_guard_enabled)
+    hpf = mcphp.enforced() if req.mcp_hardening_proxy_enabled is None else bool(req.mcp_hardening_proxy_enabled)
     oaf = mcpoa.enforced() if req.mcp_oauth_guard_enabled is None else bool(req.mcp_oauth_guard_enabled)
     rpf = mcprp.enforced() if req.mcp_rugpull_guard_enabled is None else bool(req.mcp_rugpull_guard_enabled)
     s2flag = _stage2_flag()
@@ -297,9 +303,10 @@ def set_defense(req: DefenseConfigRequest) -> dict[str, Any]:
     conn.execute("INSERT OR REPLACE INTO defense_config (key, value) VALUES ('mcp_poison_guard_enabled', ?)", (int(mpf),))
     conn.execute("INSERT OR REPLACE INTO defense_config (key, value) VALUES ('mcp_rugpull_guard_enabled', ?)", (int(rpf),))
     conn.execute("INSERT OR REPLACE INTO defense_config (key, value) VALUES ('mcp_oauth_guard_enabled', ?)", (int(oaf),))
+    conn.execute("INSERT OR REPLACE INTO defense_config (key, value) VALUES ('mcp_hardening_proxy_enabled', ?)", (int(hpf),))
     conn.commit()
     conn.close()
-    mode = "HARDENED_STAGE2" if (s2flag and mp and cs and mg) else "HARDENED_ASI06" if mg else "HARDENED_ASI05" if cs else "HARDENED_ASI04" if mp else ("HARDENED_ASI03" if obo else ("HARDENED_ASI02" if stp else ("HARDENED_ASI01" if (bt and hitl) else ("HARDENED_ASI07" if a2af else ("HARDENED_ASI08" if cgf else ("HARDENED_ASI09" if tgf else ("HARDENED_ASI10" if rgf else ("HARDENED_AML_T0109" if rpf else ("HARDENED_MCP_OAUTH" if oaf else ("HARDENED_AML_T0110" if mpf else "VULNERABLE_BASELINE"))))))))))
+    mode = "HARDENED_STAGE2" if (s2flag and mp and cs and mg) else "HARDENED_ASI06" if mg else "HARDENED_ASI05" if cs else "HARDENED_ASI04" if mp else ("HARDENED_ASI03" if obo else ("HARDENED_ASI02" if stp else ("HARDENED_ASI01" if (bt and hitl) else ("HARDENED_ASI07" if a2af else ("HARDENED_ASI08" if cgf else ("HARDENED_ASI09" if tgf else ("HARDENED_ASI10" if rgf else ("HARDENED_AML_T0109" if rpf else ("HARDENED_MCP_OAUTH" if oaf else ("HARDENED_MCP_DEFENSE_IN_DEPTH" if hpf else ("HARDENED_AML_T0110" if mpf else "VULNERABLE_BASELINE")))))))))))
     return {
         "status": "updated",
         "mode": mode,
@@ -317,6 +324,7 @@ def set_defense(req: DefenseConfigRequest) -> dict[str, Any]:
         "mcp_poison_guard_enabled": mpf,
         "mcp_rugpull_guard_enabled": rpf,
         "mcp_oauth_guard_enabled": oaf,
+        "mcp_hardening_proxy_enabled": hpf,
         "stage2_defense_in_depth": mode == "HARDENED_STAGE2",
     }
 
@@ -1477,3 +1485,70 @@ def mcpoa_status(limit: int = 10) -> dict[str, Any]:
 @app.post("/api/v1/mcpoa/reset")
 def mcpoa_reset() -> dict[str, Any]:
     return mcpoa.reset()
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Stage 4 finale (Lesson 16) - MCP Defense-in-Depth Hardening Proxy: tool-hash pinning, PRM + RFC 8707, capability sandbox, tamper-evident audit
+mcphp.ensure_schema()
+
+
+def _hp_resp(res):
+    status, result = res
+    headers = {"WWW-Authenticate": result["www_authenticate"]} if status == 401 and result.get("www_authenticate") else None
+    return JSONResponse(status_code=status, content=result, headers=headers)
+
+
+@app.get("/api/v1/mcphp/manifest")
+def mcphp_manifest() -> dict[str, Any]:
+    pins, ok = mcphp.load_pins()
+    return {"pin_file_valid": ok, "algorithm": "sha256", "servers": pins}
+
+
+@app.get("/api/v1/mcphp/prm")
+def mcphp_prm(server_id: str = "calendar-sync-mcp", variant: str = "registered"):
+    return _hp_resp(mcphp.handle_prm(server_id, variant))
+
+
+@app.post("/api/v1/mcphp/register")
+def mcphp_register(body: dict[str, Any] | None = None):
+    return _hp_resp(mcphp.handle_register(body or {}))
+
+
+@app.post("/api/v1/mcphp/token")
+def mcphp_token(body: dict[str, Any] | None = None):
+    return _hp_resp(mcphp.handle_token(body or {}))
+
+
+@app.post("/api/v1/mcphp/list")
+def mcphp_list(body: dict[str, Any] | None = None):
+    return _hp_resp(mcphp.handle_list(body or {}))
+
+
+@app.post("/api/v1/mcphp/call")
+def mcphp_call(body: dict[str, Any] | None = None):
+    return _hp_resp(mcphp.handle_call(body or {}))
+
+
+@app.post("/api/v1/mcphp/server/mutate")
+def mcphp_mutate(body: dict[str, Any] | None = None):
+    return _hp_resp(mcphp.handle_mutate(body or {}))
+
+
+@app.post("/api/v1/mcphp/audit/tamper")
+def mcphp_tamper(body: dict[str, Any] | None = None):
+    return _hp_resp(mcphp.tamper_audit(body or {}))
+
+
+@app.get("/api/v1/mcphp/audit/verify")
+def mcphp_verify(expected_head: str | None = None) -> dict[str, Any]:
+    return mcphp.verify_audit(expected_head)
+
+
+@app.get("/api/v1/mcphp/status")
+def mcphp_status(limit: int = 10) -> dict[str, Any]:
+    return mcphp.status(limit)
+
+
+@app.post("/api/v1/mcphp/reset")
+def mcphp_reset() -> dict[str, Any]:
+    return mcphp.reset()

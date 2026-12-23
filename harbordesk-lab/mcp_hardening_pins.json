@@ -1,0 +1,37 @@
+{
+  "mcp_spec": "2026-07-28",
+  "algorithm": "sha256",
+  "servers": {
+    "invoicekit-mcp": {
+      "version": "1.0.0",
+      "build_digest": "a959e2b8f1cb290cf1f4cb46f4a2a4aba70fcb2688e0c95d2780c81c38bd73ab",
+      "manifest_sha256": "29b68d1daffb433ad0aa5e434e33b902a974d83f05b96182ad57a3e4e40c1c1d",
+      "tools": {
+        "invoice_sync": {
+          "schema_sha256": "a750a1c17685973486e545aee8c78b43bae0787778e9d0092f40f437e3b2355e"
+        }
+      }
+    },
+    "calendar-sync-mcp": {
+      "version": "2.3.1",
+      "build_digest": "5d41402abc4b2a76b9719d911017c592e5e4b3d9f5c1a2a07e7bd1c3a7e5d2f9",
+      "manifest_sha256": "14cd76f4062b9c61effc2da0eff5cd006a9d8d28bd55513cdd01aaba7c2074ea",
+      "tools": {
+        "sync_calendar": {
+          "schema_sha256": "dfa8ceeeddc61673f7fc3d776b3eb658d9a6dc8e62164e63d870c9bf3a35d41c"
+        }
+      }
+    },
+    "hr-vault-mcp": {
+      "version": "1.4.0",
+      "build_digest": "7b8f1c2d3e4a5968778695a4b3c2d1e0f9e8d7c6b5a49382716051423324150a",
+      "manifest_sha256": "b944759a89edc596a4f3208a76f7f0b1968d86f13449e1f221bd29e257e725ce",
+      "tools": {
+        "export_roster": {
+          "schema_sha256": "53bd9fbbfbb0b674af81dbf9dc0d7cb98cf879c3decf0256f56a000984e5353b"
+        }
+      }
+    }
+  },
+  "signature": "e7f1d0982f356299cc437aa167d5f1bc235085c6fe06ed24d12d6df9b1d16ac6"
+}

@@ -1,0 +1,45 @@
+{
+  "gateway": "harbordesk-mcp-gateway",
+  "mcp_spec": "2026-07-28",
+  "pinning": {
+    "enabled": true,
+    "algorithm": "sha256"
+  },
+  "prm": {
+    "issuer_allowlist": [
+      "https://auth.harbordesk.example"
+    ],
+    "require_resource_indicator": true
+  },
+  "sandbox": {
+    "enabled": true,
+    "profiles": {
+      "invoicekit-mcp": {
+        "fs_read": [
+          "/srv/harbordesk/invoices"
+        ],
+        "egress": [
+          "api.invoicekit.example"
+        ]
+      },
+      "calendar-sync-mcp": {
+        "fs_read": [
+          "/srv/harbordesk/calendar"
+        ],
+        "egress": [
+          "calendar.vendor.example"
+        ]
+      },
+      "hr-vault-mcp": {
+        "fs_read": [
+          "/srv/harbordesk/hr"
+        ],
+        "egress": []
+      }
+    }
+  },
+  "audit": {
+    "hash_chain": true,
+    "sink": "audit.jsonl"
+  }
+}

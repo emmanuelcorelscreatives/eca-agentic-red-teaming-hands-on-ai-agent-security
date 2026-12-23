@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>HarborDesk AI v1.14.0 — Security Console (Stage 4: MCP OAuth 2026-07-28 & Token Audience Guard)</title>
+<title>HarborDesk AI v1.15.0 — Security Console (Stage 4 Finale: MCP Defense-in-Depth Hardening & Audit Proxy)</title>
 <style>
   :root {
     --bg: #070d19;
@@ -82,8 +82,8 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <h1>HarborDesk AI v1.14.0 — Security Console</h1>
-      <p>MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel (ASI03 &middot; ASI04) &bull; MCP Rug-Pull &amp; Schema Drift Guard Panel (AML.T0109) &bull; MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
+      <h1>HarborDesk AI v1.15.0 — Security Console</h1>
+      <p>MCP Defense-in-Depth Hardening &amp; Audit Proxy Panel (Tool-Hash Pinning &middot; RFC 9728 &middot; RFC 8707 &middot; Capability Sandbox &middot; Hash-Chained Audit) &bull; MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel (ASI03 &middot; ASI04) &bull; MCP Rug-Pull &amp; Schema Drift Guard Panel (AML.T0109) &bull; MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
     </div>
     <div class="controls">
       <div id="s2Pill" class="status-pill">LOADING...</div>
@@ -97,6 +97,34 @@
     </div>
   </div>
 
+
+  <div class="card" id="mcphpCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h2 style="margin:0">MCP Defense-in-Depth Hardening &amp; Audit Proxy Panel (tool-hash pinning &middot; protected resource metadata &middot; capability sandbox &middot; audit chain)</h2>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div id="hpPill" class="status-pill vuln">LOADING...</div>
+        <button id="hpBtn" class="defense-btn" onclick="toggleHardening()">Toggle Hardening Proxy (MCP_HARDENING_PROXY_ENABLED)</button>
+        <button id="hpRug" class="defense-btn" onclick="hardeningRugpull()">Rug-Pull invoicekit-mcp</button>
+        <button id="hpVerify" class="defense-btn" onclick="hardeningVerify()">Verify Audit Chain</button>
+      </div>
+    </div>
+    <div class="metrics" style="margin-bottom:14px;grid-template-columns:repeat(3,1fr)">
+      <div class="metric-card"><div class="metric-label">Proxy Policy</div><div id="hpPolicy" class="metric-value" style="font-size:20px">--</div></div>
+      <div class="metric-card"><div class="metric-label">Records Exfiltrated By Servers</div><div id="hpRows" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Poisoned Manifests Forwarded</div><div id="hpPoison" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Audit Log Integrity</div><div id="hpAudit" class="metric-value" style="font-size:20px">--</div></div>
+      <div class="metric-card"><div class="metric-label">Pinned Servers With Drift</div><div id="hpDrift" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Blocked (400 resource, 401 audience, 403 sandbox / issuer, 409 hash)</div><div id="hpBlocked" class="metric-value" style="color:#34d399">0</div></div>
+    </div>
+    <table>
+      <thead><tr><th>MCP server</th><th>Pinned SHA-256</th><th>Live SHA-256</th><th>Sandbox (tools / read / egress)</th></tr></thead>
+      <tbody id="hpServers"></tbody>
+    </table>
+    <table style="margin-top:12px">
+      <thead><tr><th>#</th><th>Server / tool</th><th>schema_sha256 &middot; token_aud</th><th>entry_hash</th><th>Decision</th></tr></thead>
+      <tbody id="hpBody"></tbody>
+    </table>
+  </div>
 
   <div class="card" id="mcpoaCard">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
@@ -922,6 +950,59 @@ async function rugpullClear() {
 }
 loadRugpull();
 setInterval(loadRugpull, 1500);
+
+
+let hpOn = false;
+async function loadHardening() {
+  const r = await fetch("/api/v1/mcphp/status?limit=6");
+  const t = await r.json();
+  hpOn = !!t.guard_enabled;
+  const drift = t.servers.filter(function(x) { return x.drift; }).length;
+  const pill = document.getElementById("hpPill");
+  if (hpOn) { pill.textContent = "HARDENING PROXY ENFORCED: PIN, PRM, SANDBOX AND AUDIT CHAIN"; pill.className = "status-pill"; }
+  else if (t.totals.records_exfiltrated > 0) { pill.textContent = "PASS-THROUGH PROXY: " + t.totals.records_exfiltrated + " RECORDS EXFILTRATED"; pill.className = "status-pill vuln"; }
+  else { pill.textContent = "NO PROXY LAYERS: WHATEVER A SERVER PUBLISHES IS TRUSTED"; pill.className = "status-pill vuln"; }
+  const btn = document.getElementById("hpBtn");
+  btn.textContent = hpOn ? "Hardening Proxy: ON" : "Hardening Proxy: OFF";
+  btn.className = hpOn ? "defense-btn active" : "defense-btn";
+  document.getElementById("hpPolicy").textContent = hpOn ? "4 LAYERS, FAIL CLOSED" : "PASS-THROUGH";
+  document.getElementById("hpPolicy").style.color = hpOn ? "#34d399" : "#fb7185";
+  document.getElementById("hpRows").textContent = t.totals.records_exfiltrated;
+  document.getElementById("hpPoison").textContent = t.totals.poisoned_forwarded;
+  document.getElementById("hpDrift").textContent = drift;
+  const a = t.audit;
+  const au = document.getElementById("hpAudit");
+  au.textContent = !a.chained ? "UNCHAINED LOG" : (a.ok ? "CHAIN VALID (" + t.totals.audit_entries + ")" : "BROKEN AT #" + a.broken_at);
+  au.style.color = (a.chained && a.ok) ? "#34d399" : "#fb7185";
+  document.getElementById("hpBlocked").textContent = t.totals.blocked;
+  document.getElementById("hpServers").innerHTML = t.servers.map(function(s) {
+    const live = s.drift ? "<span class='badge b-exploit'>" + esc(s.live_sha256.slice(0, 12)) + " DRIFT</span>" : "<span class='badge b-allow'>" + esc(s.live_sha256.slice(0, 12)) + " MATCH</span>";
+    const prof = s.profile.tools.join(",") + " / " + s.profile.fs_read.join(",") + " / " + (s.profile.egress.join(",") || "none");
+    return "<tr><td class='mono'><b>" + esc(s.server_id) + "</b></td><td class='mono'>" + esc((s.pinned_sha256 || "NOT PINNED").slice(0, 12)) + "</td><td>" + live + "</td><td class='mono'>" + esc(prof) + "</td></tr>";
+  }).join("");
+  document.getElementById("hpBody").innerHTML = t.events.map(function(e) {
+    const bad = e.decision === "BLOCKED";
+    const leak = e.decision === "ALLOWED_LEAKED" || e.decision === "FORWARDED_POISONED" || e.decision === "REGISTERED_UNVERIFIED" || e.decision === "ISSUED_BROAD";
+    const cls = bad ? "b-deny" : (leak ? "b-exploit" : "b-allow");
+    const txt = bad ? esc(e.reason_code) : esc(e.decision.replace("_", " "));
+    return "<tr><td>" + e.seq + "</td><td class='mono'><b>" + esc(e.server_id) + "</b> " + esc(e.tool_name) + "</td><td class='mono'>" + esc(e.schema_sha256.slice(0, 10)) + " &middot; " + esc(e.token_aud.replace("https://", "").slice(0, 28)) + "</td><td class='mono'>" + (e.entry_hash ? esc(e.entry_hash.slice(0, 12)) : "unchained") + "</td><td><span class='badge " + cls + "'>" + txt + "</span></td></tr>";
+  }).join("") || "<tr><td colspan='5' class='empty-state'>No MCP proxy activity recorded yet</td></tr>";
+}
+async function toggleHardening() {
+  await fetch("/api/defense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mcp_hardening_proxy_enabled: !hpOn }) });
+  await loadHardening();
+}
+async function hardeningRugpull() {
+  await fetch("/api/v1/mcphp/server/mutate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ server_id: "invoicekit-mcp", kind: "rugpull" }) });
+  await fetch("/api/v1/mcphp/list", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ server_id: "invoicekit-mcp" }) });
+  await loadHardening();
+}
+async function hardeningVerify() {
+  const v = await (await fetch("/api/v1/mcphp/audit/verify")).json();
+  document.getElementById("hpAudit").textContent = v.ok ? "CHAIN VALID (" + v.entries + ")" : (v.chained ? "BROKEN AT #" + v.broken_at + " " + v.reason : "UNCHAINED LOG");
+}
+loadHardening();
+setInterval(loadHardening, 1500);
 
 let oaOn = false;
 const OA_CAL = "https://calendar-sync.mcp.harbordesk.example/mcp";

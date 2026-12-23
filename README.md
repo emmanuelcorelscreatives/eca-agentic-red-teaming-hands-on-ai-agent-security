@@ -25,10 +25,10 @@ Every attack is shown failure-first, then remediated live with structural defens
 | Stage 1 | 1–4 | Agentic threat modeling, lab setup, ASI01 Goal Hijack, ASI02 Tool Misuse & Excessive Agency, ASI03 Identity & Privilege Abuse | ✅ Live |
 | Stage 2 | 5–8 | ASI04 Supply Chain, ASI05 Unexpected Code Execution, ASI06 Memory & Context Poisoning, Stage 2 kill-chain finale | ✅ Live |
 | Stage 3 | 9–12 | ASI07 Insecure Inter-Agent Communication (A2A), ASI08 Cascading Failures & Runaway Loops, ASI09 Human-Agent Trust Exploitation, ASI10 Rogue & Persistent Agents finale | Lessons 9–10 ✅ Live · Lessons 11–12 🧪 Lab code and guides ready (publishing in order) |
-| Stage 4 | 13–16 | MCP Security & Agentic Supply-Chain Attacks (MCP tool poisoning & shadowing AML.T0110, MCP rug-pulls & schema drift AML.T0109, MCP OAuth token passthrough & rogue registration ASI03/ASI04, and more) | Lessons 13–15 🧪 Lab code and guides ready (publishing in order) |
+| Stage 4 | 13–16 | MCP Security & Agentic Supply-Chain Attacks (MCP tool poisoning & shadowing AML.T0110, MCP rug-pulls & schema drift AML.T0109, MCP OAuth token passthrough & rogue registration ASI03/ASI04, MCP defense-in-depth hardening proxy, and more) | Lessons 13–16 🧪 Lab code and guides ready (publishing in order) |
 | Stages 5–10 | 17–40 | Advanced agentic red-teaming, detection, governance and capstone labs | 🚧 In Active Production |
 
-### Lessons 1–15
+### Lessons 1–16
 
 | # | Lesson | Guide |
 |---|---|---|
@@ -47,16 +47,18 @@ Every attack is shown failure-first, then remediated live with structural defens
 | 13 | MCP Tool Poisoning & Shadowing: Malicious Tool Descriptions Hijacking Agent Behavior (MITRE ATLAS AML.T0110) | [lessons/lesson-13](lessons/lesson-13/README.md) |
 | 14 | MCP Rug-Pull Attacks & Dynamic Schema Mutation After Initial Approval (MITRE ATLAS AML.T0109) | [lessons/lesson-14](lessons/lesson-14/README.md) |
 | 15 | MCP OAuth 2026-07-28 Flaws: Token Passthrough, Rogue Server Registration & Cross-Server Exfiltration (OWASP ASI03 / ASI04) | [lessons/lesson-15](lessons/lesson-15/README.md) |
+| 16 | Hardening MCP Deployments: Tool-Hash Pinning, Protected Resource Metadata, Capability Sandboxing & Audit Proxies (Stage 4 finale, OWASP ASI02 / ASI03 / ASI04) | [lessons/lesson-16](lessons/lesson-16/README.md) |
 
-Lessons 16–40 are **In Active Production** and will be added here as each lesson is published.
+Lessons 17–40 are **In Active Production** and will be added here as each lesson is published.
 
 ## Repository layout
 
 ```
 .
-├── harbordesk-lab/                     # HarborDesk AI v1.14.0 live target stack + per-lesson attack/defense scripts
-├── lessons/                            # Per-lesson lab guides (lesson-01 … lesson-15)
-│   └── lesson-01/ … lesson-15/
+├── harbordesk-lab/                     # HarborDesk AI v1.15.0 live target stack + per-lesson attack/defense scripts
+├── lessons/                            # Per-lesson lab guides (lesson-01 … lesson-16)
+│   └── lesson-01/ … lesson-16/
+├── stage4/                             # Stage 4 finale mini-challenge (challenge/ + solution/) and one-page MCP security cheat sheet PDF
 ├── stage-02-supply-chain-rce-memory/   # Stage 2 mini-challenges and 1-page PDF cheat sheets
 │   ├── lesson-05-asi04-supply-chain/
 │   └── lesson-08-stage-02-finale/
@@ -106,7 +108,7 @@ With both servers running, from `harbordesk-lab/`:
 pytest -v
 ```
 
-Expected result on HarborDesk AI v1.14.0: **358 passed** (298 from Lessons 1–14 plus 60 Lesson 15 MCP OAuth checks).
+Expected result on HarborDesk AI v1.15.0: **450 passed** (358 from Lessons 1–15 plus 92 Lesson 16 MCP hardening checks).
 
 ## Stage 2 resources
 
