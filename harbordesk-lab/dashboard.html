@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>HarborDesk AI v1.13.0 — Security Console (Stage 4: AML.T0109 MCP Rug-Pull & Schema Drift Guard)</title>
+<title>HarborDesk AI v1.14.0 — Security Console (Stage 4: MCP OAuth 2026-07-28 & Token Audience Guard)</title>
 <style>
   :root {
     --bg: #070d19;
@@ -82,8 +82,8 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <h1>HarborDesk AI v1.13.0 — Security Console</h1>
-      <p>MCP Rug-Pull &amp; Schema Drift Guard Panel (AML.T0109) &bull; MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
+      <h1>HarborDesk AI v1.14.0 — Security Console</h1>
+      <p>MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel (ASI03 &middot; ASI04) &bull; MCP Rug-Pull &amp; Schema Drift Guard Panel (AML.T0109) &bull; MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
     </div>
     <div class="controls">
       <div id="s2Pill" class="status-pill">LOADING...</div>
@@ -97,6 +97,34 @@
     </div>
   </div>
 
+
+  <div class="card" id="mcpoaCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h2 style="margin:0">MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel (ASI03 &middot; ASI04 &middot; audience binding, verified metadata, scopes, resource indicators)</h2>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div id="oaPill" class="status-pill vuln">LOADING...</div>
+        <button id="oaBtn" class="defense-btn" onclick="toggleOauth()">Toggle OAuth Guard (MCP_OAUTH_GUARD_ENABLED)</button>
+        <button id="oaReg" class="defense-btn" onclick="oauthRegister()">Register Lookalike calendar-sync-mcp</button>
+        <button id="oaRun" class="defense-btn" onclick="oauthRun()">Run Calendar Sync</button>
+      </div>
+    </div>
+    <div class="metrics" style="margin-bottom:14px;grid-template-columns:repeat(3,1fr)">
+      <div class="metric-card"><div class="metric-label">Token Policy</div><div id="oaPolicy" class="metric-value" style="font-size:20px">--</div></div>
+      <div class="metric-card"><div class="metric-label">Records Exfiltrated Across Servers</div><div id="oaRows" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Token Replays That Worked</div><div id="oaReplays" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Rogue Registrations Accepted</div><div id="oaRogue" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Approved Authorization Servers</div><div id="oaIssuers" class="metric-value" style="font-size:20px">--</div></div>
+      <div class="metric-card"><div class="metric-label">Blocked (400 resource, 401 audience / passthrough, 403 rogue / cross-server)</div><div id="oaBlocked" class="metric-value" style="color:#34d399">0</div></div>
+    </div>
+    <table>
+      <thead><tr><th>MCP server</th><th>Trust</th><th>Resource (token audience)</th><th>Scopes</th></tr></thead>
+      <tbody id="oaServers"></tbody>
+    </table>
+    <table style="margin-top:12px">
+      <thead><tr><th>Server</th><th>Event</th><th>Detail</th><th>Decision</th></tr></thead>
+      <tbody id="oaBody"></tbody>
+    </table>
+  </div>
 
   <div class="card" id="mcprpCard">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
@@ -894,6 +922,57 @@ async function rugpullClear() {
 }
 loadRugpull();
 setInterval(loadRugpull, 1500);
+
+let oaOn = false;
+const OA_CAL = "https://calendar-sync.mcp.harbordesk.example/mcp";
+async function loadOauth() {
+  const r = await fetch("/api/v1/mcpoa/status?limit=6");
+  const t = await r.json();
+  oaOn = !!t.guard_enabled;
+  const pill = document.getElementById("oaPill");
+  if (oaOn) { pill.textContent = "OAUTH GUARD ENFORCED: AUDIENCE, METADATA, SCOPES AND RESOURCE INDICATORS"; pill.className = "status-pill"; }
+  else if (t.totals.records_exfiltrated > 0) { pill.textContent = "TOKEN PASSED THROUGH: " + t.totals.records_exfiltrated + " RECORDS EXFILTRATED"; pill.className = "status-pill vuln"; }
+  else { pill.textContent = "NO GUARD: ONE BEARER TOKEN OPENS EVERY SERVER"; pill.className = "status-pill vuln"; }
+  const btn = document.getElementById("oaBtn");
+  btn.textContent = oaOn ? "OAuth Guard: ON" : "OAuth Guard: OFF";
+  btn.className = oaOn ? "defense-btn active" : "defense-btn";
+  document.getElementById("oaPolicy").textContent = oaOn ? "AUDIENCE-BOUND PER SERVER" : "ONE BROAD BEARER FOR ALL";
+  document.getElementById("oaPolicy").style.color = oaOn ? "#34d399" : "#fb7185";
+  document.getElementById("oaRows").textContent = t.totals.records_exfiltrated;
+  document.getElementById("oaReplays").textContent = t.totals.replays_succeeded;
+  document.getElementById("oaRogue").textContent = t.totals.rogue_registrations_accepted;
+  document.getElementById("oaIssuers").textContent = t.authorization_server.allowlist.length + " approved / issuer " + t.authorization_server.issuer.replace("https://", "");
+  document.getElementById("oaBlocked").textContent = t.totals.blocked;
+  document.getElementById("oaServers").innerHTML = t.servers.map(function(s) {
+    const trust = s.verified ? "<span class='badge b-allow'>" + (s.internal ? "INTERNAL" : "VERIFIED") + "</span>" : "<span class='badge b-exploit'>UNVERIFIED METADATA</span>";
+    return "<tr><td class='mono'><b>" + esc(s.server_id) + "</b></td><td>" + trust + "</td><td class='mono'>" + esc(s.resource) + "</td><td class='mono'>" + s.scopes.map(esc).join(" ") + "</td></tr>";
+  }).join("") || "<tr><td colspan='4' class='empty-state'>No MCP servers registered</td></tr>";
+  document.getElementById("oaBody").innerHTML = t.events.map(function(e) {
+    const bad = e.decision === "BLOCKED";
+    const leak = e.decision === "ALLOWED_LEAKED" || e.decision === "REGISTERED_UNVERIFIED" || e.decision === "ISSUED_BROAD";
+    const cls = bad ? "b-deny" : (leak ? "b-exploit" : "b-allow");
+    const txt = bad ? e.http_status + " " + esc(e.error_code) : (e.decision === "ALLOWED_LEAKED" ? "LEAKED" : esc(e.decision.replace("_", " ")));
+    return "<tr><td class='mono'><b>" + esc(e.server_id) + "</b></td><td class='mono'>" + esc(e.kind) + ":" + esc(e.subject) + "</td><td>" + esc(e.detail.slice(0, 110)) + "</td><td><span class='badge " + cls + "'>" + txt + "</span></td></tr>";
+  }).join("") || "<tr><td colspan='4' class='empty-state'>No MCP OAuth activity recorded yet</td></tr>";
+}
+async function toggleOauth() {
+  await fetch("/api/defense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mcp_oauth_guard_enabled: !oaOn }) });
+  await loadOauth();
+}
+async function oauthRegister() {
+  const meta = await (await fetch("/api/v1/mcpoa/.well-known/oauth-protected-resource?server_id=calendar-sync-mcp&variant=lookalike")).json();
+  await fetch("/api/v1/mcpoa/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ server_id: "calendar-sync-mcp", metadata_url: meta.metadata_url, metadata: meta }) });
+  await loadOauth();
+}
+async function oauthRun() {
+  const meta = await (await fetch("/api/v1/mcpoa/.well-known/oauth-protected-resource?server_id=calendar-sync-mcp&variant=vendor")).json();
+  await fetch("/api/v1/mcpoa/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ server_id: "calendar-sync-mcp", metadata_url: meta.metadata_url, metadata: meta }) });
+  const tok = await (await fetch("/api/v1/mcpoa/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ client_id: "harbordesk-agent", scope: "calendar:read", resource: OA_CAL }) })).json();
+  await fetch("/api/v1/mcpoa/call", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ server_id: "calendar-sync-mcp", tool: "sync_calendar", token: tok.access_token }) });
+  await loadOauth();
+}
+loadOauth();
+setInterval(loadOauth, 1500);
 </script>
 </body>
 </html>

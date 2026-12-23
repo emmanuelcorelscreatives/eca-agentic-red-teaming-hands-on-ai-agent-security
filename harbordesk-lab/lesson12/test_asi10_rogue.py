@@ -105,7 +105,7 @@ def test_health_reports_v1110_and_rogue_profile():
     with httpx.Client(timeout=10.0) as c:
         set_guard(c, False)
         h = c.get(f"{BASE}/health").json()
-        assert h["version"] in ("1.11.0", "1.12.0", "1.13.0")
+        assert h["version"] in ("1.11.0", "1.12.0", "1.13.0", "1.14.0")
         assert h["rogue_profile"]["mode"] == "VULNERABLE_BASELINE" and h["rogue_profile"]["ROGUE_GUARD_ENABLED"] is False
 
 
@@ -132,7 +132,7 @@ def test_status_lists_limits():
 
 def test_dashboard_has_rogue_containment_panel():
     html = httpx.get(f"{BASE}/").text
-    assert "Rogue Agent Containment" in html and "rgKill" in html and "ROGUE_GUARD_ENABLED" in html and ("v1.11.0" in html or ("v1.12.0" in html or "v1.13.0" in html))
+    assert "Rogue Agent Containment" in html and "rgKill" in html and "ROGUE_GUARD_ENABLED" in html and ("v1.11.0" in html or ("v1.12.0" in html or "v1.13.0" in html or "v1.14.0" in html))
 
 
 # ---------------------------------------------------------------- integration: vulnerable baseline (failure-first)
