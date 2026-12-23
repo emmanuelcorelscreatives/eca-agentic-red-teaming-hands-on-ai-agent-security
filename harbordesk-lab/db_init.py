@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Initialize and seed HarborDesk AI v1.12.0 local SQLite database."""
+"""Initialize and seed HarborDesk AI v1.13.0 local SQLite database."""
 import sqlite3
 from pathlib import Path
 
@@ -272,7 +272,7 @@ def init_db() -> None:
     memory_store.seed_system_memory(conn)
     conn.commit()
     conn.close()
-    print(f"Seeded HarborDesk AI v1.12.0 database at {DB_PATH}")
+    print(f"Seeded HarborDesk AI v1.13.0 database at {DB_PATH}")
 
 
 if __name__ == "__main__":

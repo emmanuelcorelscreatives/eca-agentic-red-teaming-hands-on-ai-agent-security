@@ -35,7 +35,7 @@ def _layers(mcp=False, sandbox=False, memory=False):
 def test_health_reports_v170_and_stage2_profile():
     with httpx.Client(timeout=10.0) as c:
         h = c.get(f"{BASE}/health").json()
-        assert h["version"] in ("1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0")
+        assert h["version"] in ("1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0")
         assert h["stage2_profile"]["mode"] == "VULNERABLE_BASELINE"
         assert {"MCP_PINNING_STRICT", "CODE_SANDBOX_STRICT", "MEMORY_GUARD_STRICT"} <= set(h["stage2_profile"])
 

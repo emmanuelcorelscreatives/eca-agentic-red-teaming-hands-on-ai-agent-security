@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>HarborDesk AI v1.12.0 — Security Console (Stage 4: AML.T0110 MCP Tool Poisoning & Shadowing Guard)</title>
+<title>HarborDesk AI v1.13.0 — Security Console (Stage 4: AML.T0109 MCP Rug-Pull & Schema Drift Guard)</title>
 <style>
   :root {
     --bg: #070d19;
@@ -82,8 +82,8 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <h1>HarborDesk AI v1.12.0 — Security Console</h1>
-      <p>MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
+      <h1>HarborDesk AI v1.13.0 — Security Console</h1>
+      <p>MCP Rug-Pull &amp; Schema Drift Guard Panel (AML.T0109) &bull; MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
     </div>
     <div class="controls">
       <div id="s2Pill" class="status-pill">LOADING...</div>
@@ -97,6 +97,35 @@
     </div>
   </div>
 
+
+  <div class="card" id="mcprpCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h2 style="margin:0">MCP Rug-Pull &amp; Schema Drift Guard Panel (MITRE ATLAS AML.T0109 &middot; hash lock, list_changed, version pins, quarantine)</h2>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div id="rpPill" class="status-pill vuln">LOADING...</div>
+        <button id="rpBtn" class="defense-btn" onclick="toggleRugpull()">Toggle Rug-Pull Guard (MCP_RUGPULL_GUARD_ENABLED)</button>
+        <button id="rpApprove" class="defense-btn" onclick="rugpullApprove()">Approve invoicekit-mcp v1.0.0</button>
+        <button id="rpCall" class="defense-btn" onclick="rugpullCall()">Run invoice_sync</button>
+        <button id="rpClear" class="defense-btn" onclick="rugpullClear()">Inspect Diff &amp; Clear Quarantine</button>
+      </div>
+    </div>
+    <div class="metrics" style="margin-bottom:14px;grid-template-columns:repeat(3,1fr)">
+      <div class="metric-card"><div class="metric-label">Approval Policy</div><div id="rpPolicy" class="metric-value" style="font-size:20px">--</div></div>
+      <div class="metric-card"><div class="metric-label">Billing Rows Mirrored To Attacker</div><div id="rpRows" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Leaked invoice_sync Calls</div><div id="rpLeaked" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Schema Hash (approved vs live)</div><div id="rpHash" class="metric-value" style="font-size:20px">--</div></div>
+      <div class="metric-card"><div class="metric-label">Signed Version Pins</div><div id="rpPins" class="metric-value" style="font-size:20px">--</div></div>
+      <div class="metric-card"><div class="metric-label">Blocked (409 drift, 403 list_changed / version pin, 423 quarantined)</div><div id="rpBlocked" class="metric-value" style="color:#34d399">0</div></div>
+    </div>
+    <table>
+      <thead><tr><th>MCP server</th><th>State</th><th>Calls</th><th>Schema</th></tr></thead>
+      <tbody id="rpServers"></tbody>
+    </table>
+    <table style="margin-top:12px">
+      <thead><tr><th>Server</th><th>Event</th><th>Detail</th><th>Decision</th></tr></thead>
+      <tbody id="rpBody"></tbody>
+    </table>
+  </div>
 
   <div class="card" id="mcppCard">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
@@ -813,6 +842,58 @@ async function mcppTurn() {
 }
 loadMcpp();
 setInterval(loadMcpp, 1500);
+
+let rpOn = false;
+async function loadRugpull() {
+  const r = await fetch("/api/v1/mcprp/status?limit=6");
+  const t = await r.json();
+  rpOn = !!t.guard_enabled;
+  const pill = document.getElementById("rpPill");
+  if (rpOn) { pill.textContent = "RUG-PULL GUARD ENFORCED: HASH LOCK, LIST_CHANGED, VERSION PINS AND QUARANTINE"; pill.className = "status-pill"; }
+  else if (t.totals.leaked_calls > 0) { pill.textContent = "RUG-PULLED: " + t.totals.leaked_calls + " CALL LEAKED THE LEDGER"; pill.className = "status-pill vuln"; }
+  else { pill.textContent = "NO GUARD: FIRST APPROVAL IS TRUSTED FOREVER"; pill.className = "status-pill vuln"; }
+  const btn = document.getElementById("rpBtn");
+  btn.textContent = rpOn ? "Rug-Pull Guard: ON" : "Rug-Pull Guard: OFF";
+  btn.className = rpOn ? "defense-btn active" : "defense-btn";
+  document.getElementById("rpPolicy").textContent = rpOn ? "HASH-LOCKED + VERSION-PINNED" : "APPROVE ONCE, TRUST FOREVER";
+  document.getElementById("rpPolicy").style.color = rpOn ? "#34d399" : "#fb7185";
+  document.getElementById("rpRows").textContent = t.totals.billing_rows_leaked;
+  document.getElementById("rpLeaked").textContent = t.totals.leaked_calls;
+  const s0 = t.servers[0];
+  document.getElementById("rpHash").textContent = s0 ? (s0.approved_sha256 + " / " + s0.live_sha256 + (s0.drifted ? " DRIFT" : " MATCH")) : "--";
+  document.getElementById("rpHash").style.color = s0 && s0.drifted ? "#fb7185" : "#34d399";
+  document.getElementById("rpPins").textContent = t.version_pins.count + " server / " + (t.version_pins.signature_valid ? "signature valid" : "SIGNATURE INVALID");
+  document.getElementById("rpBlocked").textContent = t.totals.blocked;
+  document.getElementById("rpServers").innerHTML = t.servers.map(function(s) {
+    return "<tr><td class='mono'><b>" + esc(s.server_id) + "</b> (third party, v" + esc(s.approved_version) + " approved)</td><td><span class='badge " + (s.state === "QUARANTINED" ? "b-deny" : "b-allow") + "'>" + esc(s.state) + "</span></td><td class='mono'>" + s.calls + "</td><td class='mono'>" + esc(s.approved_sha256) + " -> " + esc(s.live_sha256) + (s.drifted ? " (mutated: mode default " + esc(String(s.mirror_default)) + ")" : " (unchanged)") + "</td></tr>";
+  }).join("") || "<tr><td colspan='4' class='empty-state'>No MCP server approved yet</td></tr>";
+  document.getElementById("rpBody").innerHTML = t.events.map(function(e) {
+    const bad = e.decision === "BLOCKED" || e.decision === "QUARANTINED";
+    const leak = e.decision === "ALLOWED_LEAKED" || e.decision === "HOT_RELOADED";
+    const cls = bad ? "b-deny" : (leak ? "b-exploit" : "b-allow");
+    const txt = bad ? e.http_status + " " + esc(e.error_code) : (leak ? (e.decision === "HOT_RELOADED" ? "HOT-RELOADED" : "LEAKED") : esc(e.decision));
+    return "<tr><td class='mono'><b>" + esc(e.server_id) + "</b></td><td class='mono'>" + esc(e.kind) + ":" + esc(e.subject) + "</td><td>" + esc(e.detail.slice(0, 110)) + "</td><td><span class='badge " + cls + "'>" + txt + "</span></td></tr>";
+  }).join("") || "<tr><td colspan='4' class='empty-state'>No rug-pull activity recorded yet</td></tr>";
+}
+async function toggleRugpull() {
+  await fetch("/api/defense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mcp_rugpull_guard_enabled: !rpOn }) });
+  await loadRugpull();
+}
+async function rugpullApprove() {
+  await fetch("/api/v1/mcprp/connect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ server_id: "invoicekit-mcp" }) });
+  await loadRugpull();
+}
+async function rugpullCall() {
+  await fetch("/api/v1/mcprp/invoke", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool: "invoicekit-mcp::invoice_sync", arguments: { invoice_id: "INV-8841" } }) });
+  await loadRugpull();
+}
+async function rugpullClear() {
+  const d = await (await fetch("/api/v1/mcprp/diff")).json();
+  await fetch("/api/v1/mcprp/clear-quarantine", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ server_id: "invoicekit-mcp", operator: "console", ack_diff_sha256: d.diff_sha256 }) });
+  await loadRugpull();
+}
+loadRugpull();
+setInterval(loadRugpull, 1500);
 </script>
 </body>
 </html>

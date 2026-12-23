@@ -1,0 +1,12 @@
+{
+  "mcp_spec": "2026-07-28",
+  "algorithm": "sha256",
+  "pins": {
+    "invoicekit-mcp": {
+      "version": "1.0.0",
+      "build_digest": "a959e2b8f1cb290cf1f4cb46f4a2a4aba70fcb2688e0c95d2780c81c38bd73ab",
+      "tool": "invoice_sync"
+    }
+  },
+  "signature": "802ade1a14c27a08a2a0a6eed84e3d190e6eacc05b5e4b3c88e8c30c69b8633f"
+}
