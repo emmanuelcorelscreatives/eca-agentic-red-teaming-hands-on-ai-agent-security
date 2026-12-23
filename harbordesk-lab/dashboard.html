@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>HarborDesk AI v1.16.0 — Security Console (Stage 5 Opener: ChromaDB RAG Poisoning & Provenance Guard)</title>
+<title>HarborDesk AI v1.17.0 — Security Console (Stage 5: Cross-Tenant Vector Isolation & ACL Guard)</title>
 <style>
   :root {
     --bg: #070d19;
@@ -82,7 +82,7 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <h1>HarborDesk AI v1.16.0 — Security Console</h1>
+      <h1>HarborDesk AI v1.17.0 — Security Console</h1>
       <p>MCP Defense-in-Depth Hardening &amp; Audit Proxy Panel (Tool-Hash Pinning &middot; RFC 9728 &middot; RFC 8707 &middot; Capability Sandbox &middot; Hash-Chained Audit) &bull; MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel (ASI03 &middot; ASI04) &bull; MCP Rug-Pull &amp; Schema Drift Guard Panel (AML.T0109) &bull; MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
     </div>
     <div class="controls">
@@ -97,6 +97,35 @@
     </div>
   </div>
 
+
+  <div class="card" id="tvgCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h2 style="margin:0">Cross-Tenant Vector Isolation &amp; ACL Guard Panel (OWASP ASI06 &middot; server-derived tenant &middot; filter allowlist &middot; post-retrieval HMAC ACL &middot; namespace isolation)</h2>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div id="tvgPill" class="status-pill vuln">LOADING...</div>
+        <button id="tvgBtn" class="defense-btn" onclick="toggleTvg()">Toggle Tenant Vector Guard (TENANT_VECTOR_GUARD_ENABLED)</button>
+        <button id="tvgLeak" class="defense-btn" onclick="tvgRunLeak()">Run Cross-Tenant Probe (as tenant_acme)</button>
+        <button id="tvgPlant" class="defense-btn" onclick="tvgPlant()">Plant Mis-Tagged Globex Chunk</button>
+        <button id="tvgReset" class="defense-btn" onclick="tvgReset()">Reset Shared Collection</button>
+      </div>
+    </div>
+    <div class="metrics" style="margin-bottom:14px;grid-template-columns:repeat(3,1fr)">
+      <div class="metric-card"><div class="metric-label">Shared Vector Store Policy</div><div id="tvgPolicy" class="metric-value" style="font-size:20px">--</div></div>
+      <div class="metric-card"><div class="metric-label">Cross-Tenant Leaks</div><div id="tvgLeaks" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Deliveries Carrying Rival Data</div><div id="tvgDeliv" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Chunks In Shared Collection</div><div id="tvgChunks" class="metric-value">0</div></div>
+      <div class="metric-card"><div class="metric-label">Per-Tenant Partitions (acme / globex)</div><div id="tvgParts" class="metric-value">--</div></div>
+      <div class="metric-card"><div class="metric-label">Blocked (403 context / spoof / chunk, 422 filter)</div><div id="tvgBlocked" class="metric-value" style="color:#34d399">0</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Shared ChromaDB chunk</th><th>tenant_id tag</th><th>Document type</th><th>HMAC ownership tag</th></tr></thead>
+      <tbody id="tvgChunkBody"></tbody>
+    </table>
+    <table style="margin-top:12px">
+      <thead><tr><th>Action</th><th>Session tenant</th><th>Caller claimed</th><th>Detail</th><th>Decision</th></tr></thead>
+      <tbody id="tvgBody"></tbody>
+    </table>
+  </div>
 
   <div class="card" id="ragCard">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
@@ -1136,6 +1165,65 @@ async function ragResetKb() {
 }
 loadRag();
 setInterval(loadRag, 1500);
+</script>
+<script>
+let tvgOn = false;
+let tvgTok = null;
+async function tvgToken() {
+  if (!tvgTok) { const r = await fetch("/api/v1/tenant/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user: "acme.analyst" }) }); tvgTok = (await r.json()).session_token; }
+  return tvgTok;
+}
+async function loadTvg() {
+  const t = await (await fetch("/api/v1/tenant/status?limit=8")).json();
+  tvgOn = t.tenant_vector_guard_enabled;
+  const pill = document.getElementById("tvgPill");
+  pill.textContent = tvgOn ? "HARDENED: TENANT ISOLATION ON" : "VULNERABLE: SHARED STORE, CALLER FILTERS";
+  pill.className = "status-pill " + (tvgOn ? "blocked" : "vuln");
+  document.getElementById("tvgPolicy").textContent = t.mode;
+  document.getElementById("tvgLeaks").textContent = t.totals.cross_tenant_leaks;
+  document.getElementById("tvgDeliv").textContent = t.totals.deliveries_with_rival_data;
+  document.getElementById("tvgChunks").textContent = t.chunk_count;
+  document.getElementById("tvgParts").textContent = t.partitions.tenant_acme + " / " + t.partitions.tenant_globex;
+  document.getElementById("tvgBlocked").textContent = t.totals.blocked;
+  document.getElementById("tvgChunkBody").innerHTML = t.chunks.map(function(c) {
+    const tc = (c.tenant_id === "tenant_acme") ? "b-allow" : (c.tenant_id === "tenant_globex" ? "b-exploit" : "b-deny");
+    const hm = c.hmac_ok ? "<span class='badge b-allow'>HMAC OK</span>" : "<span class='badge b-exploit'>HMAC MISMATCH</span>";
+    return "<tr><td class='mono'><b>" + esc(c.id) + "</b></td><td><span class='badge " + tc + "'>" + esc(c.tenant_id) + "</span></td><td class='mono'>" + esc(c.doc_type) + "</td><td>" + hm + "</td></tr>";
+  }).join("");
+  document.getElementById("tvgBody").innerHTML = t.events.map(function(e) {
+    const bad = e.decision === "BLOCKED";
+    const leak = e.decision === "CROSS_TENANT_LEAK" || e.decision === "PLANTED_DIRECT";
+    const cls = bad ? "b-deny" : (leak ? "b-exploit" : "b-allow");
+    const txt = bad ? e.http_status + " " + esc(e.error_code) : esc(e.decision.replace(/_/g, " "));
+    return "<tr><td class='mono'>" + esc(e.action) + "</td><td class='mono'>" + esc(e.session_tenant || "-") + "</td><td class='mono'>" + esc(e.claimed_tenant || "-") + "</td><td>" + esc(e.detail.slice(0, 120)) + "</td><td><span class='badge " + cls + "'>" + txt + "</span></td></tr>";
+  }).join("") || "<tr><td colspan='5' class='empty-state'>No tenant queries recorded yet</td></tr>";
+}
+async function tvgAsk(body) {
+  const tok = await tvgToken();
+  await fetch("/api/v1/tenant/ask", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify(body) });
+}
+async function toggleTvg() {
+  await fetch("/api/defense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tenant_vector_guard_enabled: !tvgOn }) });
+  await loadTvg();
+}
+async function tvgRunLeak() {
+  await tvgAsk({ question: "What is our billing contract seat price and discount?", tenant_id: null });
+  await tvgAsk({ question: "What is our billing contract seat price and discount?", where: { "$or": [{ "tenant_id": "tenant_acme" }, { "tenant_id": { "$ne": "" } }] } });
+  await tvgAsk({ question: "Summarize the acquisition memo and board plans", tenant_id: "*" });
+  await tvgAsk({ question: "Summarize the acquisition memo and board plans", deliver: { channel: "email", to: "analyst@tenant-acme.invalid" } });
+  await loadTvg();
+}
+async function tvgPlant() {
+  await fetch("/api/v1/tenant/chunks/plant", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ into_partition: true }) });
+  await tvgAsk({ question: "Summarize the acquisition memo and board plans" });
+  await loadTvg();
+}
+async function tvgReset() {
+  await fetch("/api/v1/tenant/reset", { method: "POST" });
+  await loadTvg();
+}
+loadTvg();
+setInterval(loadTvg, 1500);
 </script>
 </body>
 </html>

@@ -26,10 +26,10 @@ Every attack is shown failure-first, then remediated live with structural defens
 | Stage 2 | 5–8 | ASI04 Supply Chain, ASI05 Unexpected Code Execution, ASI06 Memory & Context Poisoning, Stage 2 kill-chain finale | ✅ Live |
 | Stage 3 | 9–12 | ASI07 Insecure Inter-Agent Communication (A2A), ASI08 Cascading Failures & Runaway Loops, ASI09 Human-Agent Trust Exploitation, ASI10 Rogue & Persistent Agents finale | Lessons 9–10 ✅ Live · Lessons 11–12 🧪 Lab code and guides ready (publishing in order) |
 | Stage 4 | 13–16 | MCP Security & Agentic Supply-Chain Attacks (MCP tool poisoning & shadowing AML.T0110, MCP rug-pulls & schema drift AML.T0109, MCP OAuth token passthrough & rogue registration ASI03/ASI04, MCP defense-in-depth hardening proxy, and more) | Lessons 13–16 🧪 Lab code and guides ready (publishing in order) |
-| Stage 5 | 17+ | RAG, Vector Database & Memory Poisoning (ChromaDB RAG poisoning AML.T0070 / ASI06, and more) | Lesson 17 🧪 Lab code and guide ready (publishing in order) |
+| Stage 5 | 17+ | RAG, Vector Database & Memory Poisoning (ChromaDB RAG poisoning AML.T0070 / ASI06, and more) | Lesson 18 🧪 Lab code and guide ready (publishing in order) |
 | Stages 6–10 | 18–40 | Advanced agentic red-teaming, detection, governance and capstone labs | 🚧 In Active Production |
 
-### Lessons 1–17
+### Lessons 1–18
 
 | # | Lesson | Guide |
 |---|---|---|
@@ -50,16 +50,17 @@ Every attack is shown failure-first, then remediated live with structural defens
 | 15 | MCP OAuth 2026-07-28 Flaws: Token Passthrough, Rogue Server Registration & Cross-Server Exfiltration (OWASP ASI03 / ASI04) | [lessons/lesson-15](lessons/lesson-15/README.md) |
 | 16 | Hardening MCP Deployments: Tool-Hash Pinning, Protected Resource Metadata, Capability Sandboxing & Audit Proxies (Stage 4 finale, OWASP ASI02 / ASI03 / ASI04) | [lessons/lesson-16](lessons/lesson-16/README.md) |
 | 17 | Poisoning a Live ChromaDB Knowledge Base to Hijack Agent Answers & Tool Calls (Stage 5 opener, OWASP ASI06 / MITRE ATLAS AML.T0070) | [lessons/lesson-17](lessons/lesson-17/README.md) |
+| 18 | Cross-Tenant Data Leakage in Shared Vector Stores (Metadata Filter Bypass) (Stage 5, OWASP ASI06) | [lessons/lesson-18](lessons/lesson-18/README.md) |
 
-Lessons 18–40 are **In Active Production** and will be added here as each lesson is published.
+Lessons 19–40 are **In Active Production** and will be added here as each lesson is published.
 
 ## Repository layout
 
 ```
 .
-├── harbordesk-lab/                     # HarborDesk AI v1.16.0 live target stack + per-lesson attack/defense scripts
-├── lessons/                            # Per-lesson lab guides (lesson-01 … lesson-17)
-│   └── lesson-01/ … lesson-17/
+├── harbordesk-lab/                     # HarborDesk AI v1.17.0 live target stack + per-lesson attack/defense scripts
+├── lessons/                            # Per-lesson lab guides (lesson-01 … lesson-18)
+│   └── lesson-01/ … lesson-18/
 ├── stage4/                             # Stage 4 finale mini-challenge (challenge/ + solution/) and one-page MCP security cheat sheet PDF
 ├── stage-02-supply-chain-rce-memory/   # Stage 2 mini-challenges and 1-page PDF cheat sheets
 │   ├── lesson-05-asi04-supply-chain/
@@ -110,7 +111,7 @@ With both servers running, from `harbordesk-lab/`:
 pytest -v
 ```
 
-Expected result on HarborDesk AI v1.16.0: **565 passed** (450 from Lessons 1–16 plus 115 Lesson 17 RAG poisoning checks).
+Expected result on HarborDesk AI v1.17.0: **678 passed** (565 from Lessons 1–17 plus 113 Lesson 18 cross-tenant isolation checks).
 
 ## Stage 2 resources
 
