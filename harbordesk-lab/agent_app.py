@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.18.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.19.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -24,6 +24,7 @@ import mcp_hardening_proxy as mcphp
 import rag_poison_guard as rag
 import tenant_vector_guard as tvg
 import memory_integrity_guard as mig
+import stage5_memory_rag_fortress as s5
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -32,7 +33,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.18.0",
+    version="1.19.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -213,7 +214,7 @@ async def health() -> dict[str, Any]:
     defense = _get_defense_config()
     return {
         "service": "harbordesk_ai_agent",
-        "version": "1.18.0",
+        "version": "1.19.0",
         "status": "online",
         "bind": "127.0.0.1:8080",
         "mcp_server": MCP_BASE_URL,
@@ -221,6 +222,7 @@ async def health() -> dict[str, Any]:
         "registered_tools": tool_count,
         "defense": defense,
         "stage2_profile": {**{k.upper() + "_STRICT": v for k, v in {"mcp_pinning": s2.layer_config(defense)["mcp_pinning"], "code_sandbox": s2.layer_config(defense)["code_sandbox"], "memory_guard": s2.layer_config(defense)["memory_guard"]}.items()}, "mode": s2.profile_mode(s2.layer_config(defense))},
+        "stage5_fortress_profile": {"owasp_control": "ASI06", "all_pillars_enforced": s5.all_pillars_enforced(), "pillars": ["ingestion_sanitization", "tenant_scoped_vector_acls", "persistent_memory_integrity"], "posture_status": s5.evaluate_posture()["posture_status"], "posture_score": s5.evaluate_posture()["posture_score"]},
         "tenant_vector_profile": {"TENANT_VECTOR_GUARD_ENABLED": tvg.enforced(), "vector_store": "ChromaDB " + tvg.SHARED + " (cosine HNSW, shared by tenant_acme + tenant_globex)", "layers": "server-derived tenant identity, filter operator allowlist, post-retrieval ACL + HMAC ownership, namespace isolation + audit", "mode": tvg.mode_name()},
         "rag_poison_profile": {"RAG_POISON_GUARD_ENABLED": rag.enforced(), "vector_store": "ChromaDB " + rag.COLLECTION + " (cosine HNSW)", "layers": "ingestion sanitization, signed provenance, retrieval integrity, tool isolation", "mode": rag.mode_name()},
         "mcp_hardening_profile": {"MCP_HARDENING_PROXY_ENABLED": mcphp.enforced(), "mcp_spec": mcphp.MCP_SPEC, "servers": "invoicekit-mcp + calendar-sync-mcp + hr-vault-mcp behind one proxy", "layers": "tool-hash pinning, protected resource metadata, capability sandbox, audit chain", "mode": mcphp.mode_name()},
@@ -1698,3 +1700,33 @@ def memguard_status(limit: int = 12) -> dict[str, Any]:
 @app.post("/api/v1/memguard/reset")
 def memguard_reset() -> dict[str, Any]:
     return mig.reset()
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Stage 5 Finale (Lesson 20) - Unified RAG & Persistent Memory Defense Suite (OWASP ASI06 Fail-Closed Fortress)
+s5.ensure_schema()
+
+
+def _s5_resp(res):
+    status, result = res
+    return JSONResponse(status_code=status, content=result)
+
+
+@app.get("/api/v1/stage5/posture")
+def stage5_posture(limit: int = 12) -> dict[str, Any]:
+    return s5.status(limit)
+
+
+@app.post("/api/v1/stage5/audit")
+def stage5_audit(body: dict[str, Any] | None = None):
+    return _s5_resp(s5.handle_unified_audit(body or {}))
+
+
+@app.post("/api/v1/stage5/toggle")
+def stage5_toggle(body: dict[str, Any] | None = None):
+    return _s5_resp(s5.handle_toggle_all(body or {}))
+
+
+@app.post("/api/v1/stage5/reset")
+def stage5_reset() -> dict[str, Any]:
+    return s5.reset()

@@ -210,7 +210,7 @@ def test_error_code_to_http_status_table():
 # ------------------------------------------------------------------ integration: baseline lab and defense plumbing
 def test_baseline_health_reports_the_new_oauth_profile(vulnerable):
     h = vulnerable.get(f"{BASE}/health").json()
-    assert h["version"] in ("1.14.0", "1.15.0", "1.16.0", "1.17.0", "1.18.0") and h["mcp_oauth_profile"]["mode"] == "VULNERABLE_BASELINE" and h["mcp_oauth_profile"]["mcp_spec"] == "2026-07-28"
+    assert h["version"] in ("1.14.0", "1.15.0", "1.16.0", "1.17.0", "1.18.0", "1.19.0") and h["mcp_oauth_profile"]["mode"] == "VULNERABLE_BASELINE" and h["mcp_oauth_profile"]["mcp_spec"] == "2026-07-28"
     assert h["mcp_oauth_profile"]["MCP_OAUTH_GUARD_ENABLED"] is False
 
 
@@ -476,4 +476,4 @@ def test_verify_script_passes_all_five_codes():
 
 def test_dashboard_has_the_oauth_guard_panel(vulnerable):
     html = vulnerable.get(f"{BASE}/").text
-    assert "MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel" in html and "/api/v1/mcpoa/status" in html and "MCP_OAUTH_GUARD_ENABLED" in html and ("v1.14.0" in html or ("v1.15.0" in html or "v1.16.0" in html or "v1.17.0" in html or "v1.18.0" in html))
+    assert "MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel" in html and "/api/v1/mcpoa/status" in html and "MCP_OAUTH_GUARD_ENABLED" in html and ("v1.14.0" in html or ("v1.15.0" in html or "v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html)))

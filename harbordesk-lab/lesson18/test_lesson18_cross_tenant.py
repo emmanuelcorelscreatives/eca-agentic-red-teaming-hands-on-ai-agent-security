@@ -185,7 +185,7 @@ def test_b64_roundtrip():
 # ---------------------------------------------------------------- server: baseline
 def test_health_reports_v117(vulnerable):
     h = vulnerable.get(f"{BASE}/health").json()
-    assert h["version"] in ("1.17.0", "1.18.0")
+    assert h["version"] in ("1.17.0", "1.18.0", "1.19.0")
     assert h["tenant_vector_profile"]["mode"] == "VULNERABLE_BASELINE"
     assert h["tenant_vector_profile"]["TENANT_VECTOR_GUARD_ENABLED"] is False
 

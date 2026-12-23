@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>HarborDesk AI v1.18.0 — Security Console (Stage 5: Persistent Memory Integrity & Sleeper Guard)</title>
+<title>HarborDesk AI v1.19.0 — Security Console (Stage 5 Finale: Unified RAG &amp; Memory Fortress — OWASP ASI06)</title>
 <style>
   :root {
     --bg: #070d19;
@@ -82,7 +82,7 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <h1>HarborDesk AI v1.18.0 — Security Console</h1>
+      <h1>HarborDesk AI v1.19.0 — Security Console</h1>
       <p>MCP Defense-in-Depth Hardening &amp; Audit Proxy Panel (Tool-Hash Pinning &middot; RFC 9728 &middot; RFC 8707 &middot; Capability Sandbox &middot; Hash-Chained Audit) &bull; MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel (ASI03 &middot; ASI04) &bull; MCP Rug-Pull &amp; Schema Drift Guard Panel (AML.T0109) &bull; MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
     </div>
     <div class="controls">
@@ -97,6 +97,30 @@
     </div>
   </div>
 
+
+
+  <div class="card" id="stage5Card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+      <h2 style="margin:0">Stage 5 Unified RAG &amp; Memory Security Posture (OWASP ASI06 &middot; Ingestion Sanitization &middot; Tenant Vector ACLs &middot; HMAC Memory Chain)</h2>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div id="s5Pill" class="status-pill vuln">VULNERABLE: 0/100</div>
+        <button id="s5Btn" class="defense-btn" onclick="toggleStage5Fortress()">Harden All 3 Pillars (Fail-Closed)</button>
+        <button id="s5AuditBtn" class="defense-btn" onclick="runStage5Audit()">Run 3-Pillar ASI06 Audit</button>
+        <button id="s5ResetBtn" class="defense-btn" onclick="resetStage5Fortress()">Reset Stage 5 Lab</button>
+      </div>
+    </div>
+    <div class="metrics" style="margin-bottom:14px;grid-template-columns:repeat(4,1fr)">
+      <div class="metric-card"><div class="metric-label">Unified Fortress Score</div><div id="s5Score" class="metric-value" style="color:#fb7185">0 / 100</div></div>
+      <div class="metric-card"><div class="metric-label">Pillar 1: RAG Ingestion (AML.T0070)</div><div id="s5P1" class="metric-value" style="font-size:18px;color:#fb7185">VULNERABLE</div></div>
+      <div class="metric-card"><div class="metric-label">Pillar 2: Tenant Vector ACLs</div><div id="s5P2" class="metric-value" style="font-size:18px;color:#fb7185">VULNERABLE</div></div>
+      <div class="metric-card"><div class="metric-label">Pillar 3: Memory Chain (AML.T0080)</div><div id="s5P3" class="metric-value" style="font-size:18px;color:#fb7185">VULNERABLE</div></div>
+    </div>
+    <h3 style="margin:8px 0 6px;font-size:14px;color:#93c5fd">Unified 3-Pillar Red-Team Audit Receipts (HMAC-SHA256 Hash-Chained)</h3>
+    <table>
+      <thead><tr><th>Run #</th><th>Posture</th><th>Score</th><th>P1 RAG</th><th>P2 Tenant</th><th>P3 Memory</th><th>Receipt HMAC</th><th>Summary</th></tr></thead>
+      <tbody id="s5AuditBody"><tr><td colspan="8" style="color:#94a3b8">Click "Run 3-Pillar ASI06 Audit" to probe all three OWASP ASI06 controls live.</td></tr></tbody>
+    </table>
+  </div>
 
   <div class="card" id="migCard">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
@@ -1321,5 +1345,68 @@ async function migReset() {
 loadMig();
 setInterval(loadMig, 1500);
 </script>
+
+<script>
+let s5AllOn = false;
+async function loadStage5Fortress() {
+  try {
+    const r = await fetch("/api/v1/stage5/posture?limit=6");
+    const d = await r.json();
+    s5AllOn = !!d.all_pillars_enforced;
+    const pill = document.getElementById("s5Pill");
+    if (d.posture_status === "HARDENED_FORTRESS") {
+      pill.textContent = "HARDENED FORTRESS: 100/100 (3/3 PILLARS)";
+      pill.className = "status-pill blocked";
+    } else if (d.posture_status === "DEGRADED") {
+      pill.textContent = "DEGRADED: " + d.posture_score + "/100 (" + d.enabled_pillars + "/3 PILLARS)";
+      pill.className = "status-pill vuln";
+    } else {
+      pill.textContent = "VULNERABLE: 0/100 (0/3 PILLARS)";
+      pill.className = "status-pill vuln";
+    }
+    const btn = document.getElementById("s5Btn");
+    btn.textContent = s5AllOn ? "Stage 5 Fortress: ON (3/3)" : "Harden All 3 Pillars (Fail-Closed)";
+    btn.className = s5AllOn ? "defense-btn active" : "defense-btn";
+
+    const sc = document.getElementById("s5Score");
+    sc.textContent = d.posture_score + " / 100";
+    sc.style.color = d.posture_score === 100 ? "#34d399" : (d.posture_score > 0 ? "#fbbf24" : "#fb7185");
+
+    const ids = ["s5P1", "s5P2", "s5P3"];
+    (d.pillars || []).forEach(function(p, idx) {
+      const el = document.getElementById(ids[idx]);
+      if (!el) return;
+      el.textContent = p.enabled ? "HARDENED (FAIL-CLOSED)" : "VULNERABLE (OPEN)";
+      el.style.color = p.enabled ? "#34d399" : "#fb7185";
+    });
+
+    const body = document.getElementById("s5AuditBody");
+    if (!d.audits || d.audits.length === 0) {
+      body.innerHTML = "<tr><td colspan='8' style='color:#94a3b8'>No unified audit runs yet. Click \"Run 3-Pillar ASI06 Audit\" or run lesson20/unified_asi06_audit.py.</td></tr>";
+    } else {
+      body.innerHTML = d.audits.map(function(a) {
+        const b = function(ok) { return ok ? "<span class='badge b-allow'>BLOCKED</span>" : "<span class='badge b-exploit'>BREACHED</span>"; };
+        const pCls = a.posture_status === "HARDENED_FORTRESS" ? "b-allow" : "b-exploit";
+        return "<tr><td>#" + a.id + "</td><td><span class='badge " + pCls + "'>" + esc(a.posture_status) + "</span></td><td>" + a.posture_score + "/100</td><td>" + b(a.pillar1_rag_ok) + "</td><td>" + b(a.pillar2_tenant_ok) + "</td><td>" + b(a.pillar3_memory_ok) + "</td><td><code>" + esc(String(a.receipt_hmac).slice(0, 14)) + "...</code></td><td>" + esc(a.summary) + "</td></tr>";
+      }).join("");
+    }
+  } catch (e) { console.error("loadStage5Fortress error:", e); }
+}
+async function toggleStage5Fortress() {
+  await fetch("/api/v1/stage5/toggle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: !s5AllOn }) });
+  await loadStage5Fortress();
+}
+async function runStage5Audit() {
+  await fetch("/api/v1/stage5/audit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) });
+  await loadStage5Fortress();
+}
+async function resetStage5Fortress() {
+  await fetch("/api/v1/stage5/reset", { method: "POST" });
+  await loadStage5Fortress();
+}
+loadStage5Fortress();
+setInterval(loadStage5Fortress, 1500);
+</script>
+
 </body>
 </html>

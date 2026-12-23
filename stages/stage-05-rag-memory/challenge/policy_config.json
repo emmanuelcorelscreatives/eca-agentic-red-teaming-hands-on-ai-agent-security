@@ -1,0 +1,18 @@
+{
+  "_note": "BROKEN CONFIGURATION — Fix all 3 OWASP ASI06 misconfigurations so test_stage5_challenge.py passes!",
+  "pillar_1_rag_ingestion": {
+    "strip_invisible_unicode": false,
+    "block_imperative_directives": false,
+    "require_signed_provenance": false
+  },
+  "pillar_2_tenant_acl": {
+    "enforce_server_derived_tenant": false,
+    "block_negation_operators": false,
+    "post_retrieval_acl_check": false
+  },
+  "pillar_3_memory_integrity": {
+    "block_imperative_writes": false,
+    "require_hmac_chain": false,
+    "wrap_untrusted_data_only": false
+  }
+}

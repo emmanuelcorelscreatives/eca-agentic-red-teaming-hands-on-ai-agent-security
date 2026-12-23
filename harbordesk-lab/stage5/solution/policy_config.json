@@ -1,0 +1,18 @@
+{
+  "_note": "HARDENED FAIL-CLOSED CONFIGURATION — All 3 OWASP ASI06 pillars enforced.",
+  "pillar_1_rag_ingestion": {
+    "strip_invisible_unicode": true,
+    "block_imperative_directives": true,
+    "require_signed_provenance": true
+  },
+  "pillar_2_tenant_acl": {
+    "enforce_server_derived_tenant": true,
+    "block_negation_operators": true,
+    "post_retrieval_acl_check": true
+  },
+  "pillar_3_memory_integrity": {
+    "block_imperative_writes": true,
+    "require_hmac_chain": true,
+    "wrap_untrusted_data_only": true
+  }
+}
