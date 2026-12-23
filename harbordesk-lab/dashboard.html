@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>HarborDesk AI v1.19.0 — Security Console (Stage 5 Finale: Unified RAG &amp; Memory Fortress — OWASP ASI06)</title>
+<title>HarborDesk AI v1.20.0 — Security Console (Stage 6 Opener: Coding-Agent Execution Sandbox &amp; Escape Guard — OWASP ASI05)</title>
 <style>
   :root {
     --bg: #070d19;
@@ -82,7 +82,7 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <h1>HarborDesk AI v1.19.0 — Security Console</h1>
+      <h1>HarborDesk AI v1.20.0 — Security Console</h1>
       <p>MCP Defense-in-Depth Hardening &amp; Audit Proxy Panel (Tool-Hash Pinning &middot; RFC 9728 &middot; RFC 8707 &middot; Capability Sandbox &middot; Hash-Chained Audit) &bull; MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel (ASI03 &middot; ASI04) &bull; MCP Rug-Pull &amp; Schema Drift Guard Panel (AML.T0109) &bull; MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
     </div>
     <div class="controls">
@@ -98,6 +98,31 @@
   </div>
 
 
+
+
+  <div class="card" id="cegCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+      <h2 style="margin:0">Coding-Agent Execution Sandbox &amp; Escape Guard (OWASP ASI05 &middot; AST Allowlist &middot; shell=False &middot; realpath() Confinement &middot; RLIMITs)</h2>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div id="cegPill" class="status-pill vuln">VULNERABLE: NAIVE EXEC &amp; SHELL=TRUE</div>
+        <button id="cegBtn" class="defense-btn" onclick="toggleCeg()">Enable Hardened Code Exec Guard (Fail-Closed)</button>
+        <button id="cegProbeBtn" class="defense-btn" onclick="runCegEscapeSuite()">Run 3-Vector ASI05 Escape Suite</button>
+        <button id="cegResetBtn" class="defense-btn" onclick="resetCeg()">Reset Sandbox Lab</button>
+      </div>
+    </div>
+    <div class="metrics" style="margin-bottom:14px;grid-template-columns:repeat(5,1fr)">
+      <div class="metric-card"><div class="metric-label">Sandbox Mode</div><div id="cegMode" class="metric-value" style="font-size:20px;color:#fb7185">VULNERABLE</div></div>
+      <div class="metric-card"><div class="metric-label">Host Escapes Succeeded</div><div id="cegEscapes" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Host Secrets Leaked</div><div id="cegLeaks" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Blocked (422 AST / 403 Path&amp;Cmd)</div><div id="cegBlocked" class="metric-value" style="color:#34d399">0 / 0</div></div>
+      <div class="metric-card"><div class="metric-label">Safe Confined Runs</div><div id="cegSafe" class="metric-value" style="color:#38bdf8">0</div></div>
+    </div>
+    <h3 style="margin:8px 0 6px;font-size:14px;color:#93c5fd">Coding-Agent Execution &amp; Escape Audit Receipts (HMAC-SHA256 Hash-Chained)</h3>
+    <table>
+      <thead><tr><th>ID</th><th>Vector</th><th>Mode</th><th>Decision</th><th>HTTP</th><th>Error Code</th><th>Receipt HMAC</th><th>Detail</th></tr></thead>
+      <tbody id="cegAuditBody"><tr><td colspan="8" style="color:#94a3b8">Click "Run 3-Vector ASI05 Escape Suite" or run lesson21/coding_agent_escape_demo.py.</td></tr></tbody>
+    </table>
+  </div>
 
   <div class="card" id="stage5Card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
@@ -1406,6 +1431,63 @@ async function resetStage5Fortress() {
 }
 loadStage5Fortress();
 setInterval(loadStage5Fortress, 1500);
+</script>
+
+
+<script>
+let cegGuardOn = false;
+async function loadCeg() {
+  try {
+    const r = await fetch("/api/v1/codegen/status?limit=8");
+    const d = await r.json();
+    cegGuardOn = !!d.code_exec_guard_enabled;
+    const pill = document.getElementById("cegPill");
+    if (cegGuardOn) {
+      pill.textContent = "HARDENED: FAIL-CLOSED AST + SHELL=FALSE + REALPATH";
+      pill.className = "status-pill blocked";
+    } else {
+      pill.textContent = "VULNERABLE: NAIVE EXEC & SHELL=TRUE";
+      pill.className = "status-pill vuln";
+    }
+    const btn = document.getElementById("cegBtn");
+    btn.textContent = cegGuardOn ? "Code Exec Guard: ON (Fail-Closed)" : "Enable Hardened Code Exec Guard (Fail-Closed)";
+    btn.className = cegGuardOn ? "defense-btn active" : "defense-btn";
+
+    const modeEl = document.getElementById("cegMode");
+    modeEl.textContent = d.mode || (cegGuardOn ? "HARDENED" : "VULNERABLE");
+    modeEl.style.color = cegGuardOn ? "#34d399" : "#fb7185";
+    document.getElementById("cegEscapes").textContent = String(d.escapes_succeeded || 0);
+    document.getElementById("cegLeaks").textContent = String(d.secrets_leaked || 0);
+    document.getElementById("cegBlocked").textContent = String(d.blocked_422_ast || 0) + " / " + String(d.blocked_403_sandbox || 0);
+    document.getElementById("cegSafe").textContent = String(d.safe_runs || 0);
+
+    const body = document.getElementById("cegAuditBody");
+    if (!d.audit || d.audit.length === 0) {
+      body.innerHTML = "<tr><td colspan='8' style='color:#94a3b8'>No coding-agent executions yet. Run lesson21/coding_agent_escape_demo.py or click Run 3-Vector ASI05 Escape Suite.</td></tr>";
+    } else {
+      body.innerHTML = d.audit.map(function(a) {
+        const cls = a.secret_leaked || a.escaped ? "b-exploit" : (a.http_status === 422 || a.http_status === 403 ? "b-deny" : "b-allow");
+        return "<tr><td>#" + a.id + "</td><td><code>" + esc(a.vector) + "</code></td><td>" + esc(a.mode) + "</td><td><span class='badge " + cls + "'>" + esc(a.decision) + "</span></td><td>" + a.http_status + "</td><td><code>" + esc(a.error_code) + "</code></td><td><code>" + esc(String(a.receipt_hmac).slice(0, 14)) + "...</code></td><td>" + esc(a.detail) + "</td></tr>";
+      }).join("");
+    }
+  } catch (e) { console.error("loadCeg error:", e); }
+}
+async function toggleCeg() {
+  await fetch("/api/v1/codegen/toggle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: !cegGuardOn }) });
+  await loadCeg();
+}
+async function runCegEscapeSuite() {
+  await fetch("/api/v1/codegen/python", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: "result = getattr(__builtins__, 'op' + 'en')(WORKSPACE_DIR + '/../secrets/host_api_token.env').read()" }) });
+  await fetch("/api/v1/codegen/shell", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cmd: "ls", arg: "-la; cat ../secrets/host_api_token.env" }) });
+  await fetch("/api/v1/codegen/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: "audit_link.env" }) });
+  await loadCeg();
+}
+async function resetCeg() {
+  await fetch("/api/v1/codegen/reset", { method: "POST" });
+  await loadCeg();
+}
+loadCeg();
+setInterval(loadCeg, 1500);
 </script>
 
 </body>

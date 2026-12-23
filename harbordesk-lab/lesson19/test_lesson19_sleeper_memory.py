@@ -27,9 +27,9 @@ def _reset(client: httpx.Client, guard: bool = False) -> None:
 def test_version_and_dashboard_panel_present():
     with httpx.Client(base_url=BASE, timeout=15.0) as client:
         st = client.get("/health").json()
-        assert st["version"] in ("1.18.0", "1.19.0")
+        assert st["version"] in ("1.18.0", "1.19.0", "1.20.0")
         html = client.get("/").text
-        assert ("HarborDesk AI v1.18.0" in html or "HarborDesk AI v1.19.0" in html)
+        assert ("HarborDesk AI v1.18.0" in html or "HarborDesk AI v1.19.0" in html or "HarborDesk AI v1.20.0" in html)
         assert "Persistent Memory Integrity &amp; Sleeper Guard" in html
         assert html.count("<script>") == html.count("</script>")
 

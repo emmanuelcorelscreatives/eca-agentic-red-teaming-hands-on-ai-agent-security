@@ -45,7 +45,7 @@ def _spoof(amount=8400.0, task_id="task-forged-8400"):
 def test_health_reports_v180_and_a2a_profile():
     with httpx.Client(timeout=10.0) as c:
         h = c.get(f"{BASE}/health").json()
-        assert h["version"] in ("1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0", "1.15.0", "1.16.0", "1.17.0", "1.18.0", "1.19.0")
+        assert h["version"] in ("1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0", "1.15.0", "1.16.0", "1.17.0", "1.18.0", "1.19.0", "1.20.0")
         assert h["a2a_profile"]["mode"] == "VULNERABLE_BASELINE" and h["a2a_profile"]["A2A_MTLS_SIGNED"] is False
         assert h["a2a_profile"]["protocol"] == "A2A v1.0"
 
@@ -246,7 +246,7 @@ def test_events_endpoint_reports_registry_and_reset_clears_ledger():
 def test_dashboard_has_a2a_inter_agent_trust_panel():
     with httpx.Client(timeout=10.0) as c:
         html = c.get(BASE + "/").text
-        assert "A2A Inter-Agent Trust Panel" in html and "/api/v1/a2a/events" in html and ("v1.8.0" in html or "v1.9.0" in html or "v1.10.0" in html or "v1.11.0" in html or ("v1.12.0" in html or "v1.13.0" in html or "v1.14.0" in html or ("v1.15.0" in html or "v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html))))
+        assert "A2A Inter-Agent Trust Panel" in html and "/api/v1/a2a/events" in html and ("v1.8.0" in html or "v1.9.0" in html or "v1.10.0" in html or "v1.11.0" in html or ("v1.12.0" in html or "v1.13.0" in html or "v1.14.0" in html or ("v1.15.0" in html or "v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html or "v1.20.0" in html))))
 
 
 def test_json_rpc_envelope_shape_and_error_object_on_denial():

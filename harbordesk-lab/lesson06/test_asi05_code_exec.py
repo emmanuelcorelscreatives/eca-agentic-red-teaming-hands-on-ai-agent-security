@@ -30,7 +30,7 @@ def reset_state():
 def test_health_reports_v150_and_asi05_defense_flag():
     with httpx.Client(timeout=10.0) as client:
         h = client.get(f"{BASE}/health").json()
-        assert h["version"] in ("1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0", "1.15.0", "1.16.0", "1.17.0", "1.18.0", "1.19.0")  # Lesson 6 check stays valid after the v1.6.0 upgrade
+        assert h["version"] in ("1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0", "1.15.0", "1.16.0", "1.17.0", "1.18.0", "1.19.0", "1.20.0")  # Lesson 6 check stays valid after the v1.6.0 upgrade
         assert h["defense"]["code_sandbox"] is False
         assert client.post(f"{BASE}/api/defense", json={"code_sandbox": True}).json()["mode"] == "HARDENED_ASI05"
 

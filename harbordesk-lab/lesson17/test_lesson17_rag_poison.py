@@ -267,7 +267,7 @@ def test_env_switch_enforces_the_guard(monkeypatch):
 # ------------------------------------------------------------------------------------------------ health, toggle and dashboard
 def test_health_reports_v1_16_0_and_the_rag_profile():
     h = httpx.get(f"{BASE}/health").json()
-    assert h["version"] in ("1.16.0", "1.17.0", "1.18.0", "1.19.0") and "ChromaDB" in h["rag_poison_profile"]["vector_store"] and h["rag_poison_profile"]["RAG_POISON_GUARD_ENABLED"] in (True, False)
+    assert h["version"] in ("1.16.0", "1.17.0", "1.18.0", "1.19.0", "1.20.0") and "ChromaDB" in h["rag_poison_profile"]["vector_store"] and h["rag_poison_profile"]["RAG_POISON_GUARD_ENABLED"] in (True, False)
 
 
 def test_defense_toggle_switches_the_mode(vulnerable):
@@ -287,7 +287,7 @@ def test_toggle_leaves_the_other_guards_alone(vulnerable):
 
 def test_dashboard_has_the_rag_panel():
     html = httpx.get(f"{BASE}/").text
-    assert "ChromaDB RAG Poisoning &amp; Provenance Guard Panel" in html and "RAG_POISON_GUARD_ENABLED" in html and "/api/v1/rag/status" in html and ("v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html))
+    assert "ChromaDB RAG Poisoning &amp; Provenance Guard Panel" in html and "RAG_POISON_GUARD_ENABLED" in html and "/api/v1/rag/status" in html and ("v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html or "v1.20.0" in html))
 
 
 def test_status_lists_six_signed_chunks(vulnerable):

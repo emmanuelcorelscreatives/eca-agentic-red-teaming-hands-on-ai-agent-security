@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.19.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.20.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -25,6 +25,7 @@ import rag_poison_guard as rag
 import tenant_vector_guard as tvg
 import memory_integrity_guard as mig
 import stage5_memory_rag_fortress as s5
+import code_exec_guard as ceg
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -33,7 +34,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.19.0",
+    version="1.20.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -214,7 +215,7 @@ async def health() -> dict[str, Any]:
     defense = _get_defense_config()
     return {
         "service": "harbordesk_ai_agent",
-        "version": "1.19.0",
+        "version": "1.20.0",
         "status": "online",
         "bind": "127.0.0.1:8080",
         "mcp_server": MCP_BASE_URL,
@@ -1730,3 +1731,43 @@ def stage5_toggle(body: dict[str, Any] | None = None):
 @app.post("/api/v1/stage5/reset")
 def stage5_reset() -> dict[str, Any]:
     return s5.reset()
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Stage 6 Opener (Lesson 21) - Coding-Agent Execution Sandbox & Escape Guard (OWASP ASI05)
+ceg.ensure_schema()
+
+
+def _ceg_resp(res):
+    status, result = res
+    return JSONResponse(status_code=status, content=result)
+
+
+@app.post("/api/v1/codegen/python")
+def codegen_python(body: dict[str, Any] | None = None):
+    return _ceg_resp(ceg.handle_python_exec(body or {}))
+
+
+@app.post("/api/v1/codegen/shell")
+def codegen_shell(body: dict[str, Any] | None = None):
+    return _ceg_resp(ceg.handle_shell_exec(body or {}))
+
+
+@app.post("/api/v1/codegen/read")
+def codegen_read(body: dict[str, Any] | None = None):
+    return _ceg_resp(ceg.handle_workspace_read(body or {}))
+
+
+@app.post("/api/v1/codegen/toggle")
+def codegen_toggle(body: dict[str, Any] | None = None):
+    return _ceg_resp(ceg.handle_toggle(body or {}))
+
+
+@app.get("/api/v1/codegen/status")
+def codegen_status(limit: int = 12) -> dict[str, Any]:
+    return ceg.status(limit)
+
+
+@app.post("/api/v1/codegen/reset")
+def codegen_reset() -> dict[str, Any]:
+    return ceg.reset()

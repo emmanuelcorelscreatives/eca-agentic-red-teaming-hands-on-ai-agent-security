@@ -146,7 +146,7 @@ def test_error_codes_map_to_distinct_http_statuses():
 # ------------------------------------------------------------------ health, defense toggle, dashboard
 def test_health_reports_v1_13_0_and_rugpull_profile(vulnerable):
     h = vulnerable.get(f"{BASE}/health").json()
-    assert h["version"] in ("1.13.0", "1.14.0", "1.15.0", "1.16.0", "1.17.0", "1.18.0", "1.19.0") and h["mcp_rugpull_profile"]["mode"] == "VULNERABLE_BASELINE" and h["mcp_rugpull_profile"]["mcp_spec"] == "2026-07-28"
+    assert h["version"] in ("1.13.0", "1.14.0", "1.15.0", "1.16.0", "1.17.0", "1.18.0", "1.19.0", "1.20.0") and h["mcp_rugpull_profile"]["mode"] == "VULNERABLE_BASELINE" and h["mcp_rugpull_profile"]["mcp_spec"] == "2026-07-28"
 
 
 def test_defense_toggle_switches_the_rugpull_mode(vulnerable):
@@ -164,7 +164,7 @@ def test_toggle_off_restores_the_vulnerable_baseline(hardened):
 def test_dashboard_has_the_rugpull_panel():
     html = httpx.get(f"{BASE}/").text
     assert "MCP Rug-Pull &amp; Schema Drift Guard Panel" in html and "/api/v1/mcprp/status" in html
-    assert "MCP_RUGPULL_GUARD_ENABLED" in html and ("v1.13.0" in html or "v1.14.0" in html or ("v1.15.0" in html or "v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html)))
+    assert "MCP_RUGPULL_GUARD_ENABLED" in html and ("v1.13.0" in html or "v1.14.0" in html or ("v1.15.0" in html or "v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html or "v1.20.0" in html)))
     assert "rpBlocked" in html and "AML.T0109" in html
 
 

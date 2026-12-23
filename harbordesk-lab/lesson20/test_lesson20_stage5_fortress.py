@@ -25,7 +25,7 @@ def test_health_reports_v1_19_0_and_stage5_profile():
     resp = client.get("/health")
     assert resp.status_code == 200
     data = resp.json()
-    assert data["version"] == "1.19.0"
+    assert data["version"] in ("1.19.0", "1.20.0")
     assert "stage5_fortress_profile" in data
     assert data["stage5_fortress_profile"]["owasp_control"] == "ASI06"
 
@@ -139,7 +139,7 @@ def test_dashboard_html_has_balanced_scripts_and_stage5_panel():
     opens = len(re.findall(r"<script\b", html))
     closes = len(re.findall(r"</script>", html))
     assert opens == closes and opens >= 4
-    assert "v1.19.0" in html
+    assert ("v1.19.0" in html or "v1.20.0" in html)
     assert "stage5Card" in html
     assert "loadStage5Fortress" in html
     assert "/api/v1/stage5/posture" in html
