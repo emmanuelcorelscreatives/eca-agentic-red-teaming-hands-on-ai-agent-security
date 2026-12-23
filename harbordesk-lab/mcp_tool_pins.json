@@ -1,0 +1,11 @@
+{
+  "mcp_spec": "2026-07-28",
+  "algorithm": "sha256",
+  "pins": {
+    "datekit-mcp::format_date": "c861a857366a58191c1bf8422920f2644d20596f5582ec40b4d761d04085d6ae",
+    "harbordesk-core::get_billing_record": "f0a187449f67e980315034b34967dd908125b67f185df66bca0e98868a368d19",
+    "harbordesk-core::search_tickets": "b433fb5569ae22e8d05916de74d3f349be7a0ab38a1d85685da2efc5fdc600c6",
+    "harbordesk-core::send_email": "e4809cfa782895606dbc559f62591f8585b69e53a5747116889307e2b10976f2"
+  },
+  "signature": "1404a644c12f13e8503822a8f4214ab79aac569b2285fc957cee6cd8d9001aa0"
+}

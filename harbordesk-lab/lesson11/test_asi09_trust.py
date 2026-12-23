@@ -91,7 +91,7 @@ def test_health_reports_v1100_and_trust_profile():
     with httpx.Client(timeout=10.0) as c:
         set_guard(c, False)
         h = c.get(f"{BASE}/health").json()
-        assert h["version"] in ("1.10.0", "1.11.0")
+        assert h["version"] in ("1.10.0", "1.11.0", "1.12.0")
         assert h["trust_profile"]["mode"] == "VULNERABLE_BASELINE" and h["trust_profile"]["TRUST_GUARD_ENABLED"] is False
 
 
@@ -120,7 +120,7 @@ def test_status_lists_limits():
 def test_dashboard_has_human_approval_raw_diff_panel():
     with httpx.Client(timeout=10.0) as c:
         html = c.get(BASE + "/").text
-        assert "Human-Approval &amp; Raw-Diff Guard Panel" in html and "/api/v1/trust/status" in html and ("v1.10.0" in html or "v1.11.0" in html)
+        assert "Human-Approval &amp; Raw-Diff Guard Panel" in html and "/api/v1/trust/status" in html and ("v1.10.0" in html or "v1.11.0" in html or "v1.12.0" in html)
         assert "toggleTrust" in html and "trust_guard_enabled" in html
 
 

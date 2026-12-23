@@ -25,9 +25,10 @@ Every attack is shown failure-first, then remediated live with structural defens
 | Stage 1 | 1–4 | Agentic threat modeling, lab setup, ASI01 Goal Hijack, ASI02 Tool Misuse & Excessive Agency, ASI03 Identity & Privilege Abuse | ✅ Live |
 | Stage 2 | 5–8 | ASI04 Supply Chain, ASI05 Unexpected Code Execution, ASI06 Memory & Context Poisoning, Stage 2 kill-chain finale | ✅ Live |
 | Stage 3 | 9–12 | ASI07 Insecure Inter-Agent Communication (A2A), ASI08 Cascading Failures & Runaway Loops, ASI09 Human-Agent Trust Exploitation, ASI10 Rogue & Persistent Agents finale | Lessons 9–10 ✅ Live · Lessons 11–12 🧪 Lab code and guides ready (publishing in order) |
-| Stages 4–10 | 13–40 | Advanced agentic red-teaming, detection, governance and capstone labs | 🚧 In Active Production |
+| Stage 4 | 13–16 | MCP Security & Agentic Supply-Chain Attacks (MCP tool poisoning & shadowing, MITRE ATLAS AML.T0110, and more) | Lesson 13 🧪 Lab code and guide ready (publishing in order) |
+| Stages 5–10 | 17–40 | Advanced agentic red-teaming, detection, governance and capstone labs | 🚧 In Active Production |
 
-### Lessons 1–12
+### Lessons 1–13
 
 | # | Lesson | Guide |
 |---|---|---|
@@ -43,16 +44,17 @@ Every attack is shown failure-first, then remediated live with structural defens
 | 10 | Cascading Failures & Autonomous Runaway Loops (ASI08) | [lessons/lesson-10](lessons/lesson-10/README.md) |
 | 11 | Human-Agent Trust Exploitation & Deceptive Approval UIs (ASI09) | [lessons/lesson-11](lessons/lesson-11/README.md) |
 | 12 | Stage 3 Finale: Rogue & Persistent Agents, Containment and Kill Switches (ASI10) | [lessons/lesson-12](lessons/lesson-12/README.md) |
+| 13 | MCP Tool Poisoning & Shadowing: Malicious Tool Descriptions Hijacking Agent Behavior (MITRE ATLAS AML.T0110) | [lessons/lesson-13](lessons/lesson-13/README.md) |
 
-Lessons 13–40 are **In Active Production** and will be added here as each lesson is published.
+Lessons 14–40 are **In Active Production** and will be added here as each lesson is published.
 
 ## Repository layout
 
 ```
 .
-├── harbordesk-lab/                     # HarborDesk AI v1.11.0 live target stack + per-lesson attack/defense scripts
-├── lessons/                            # Per-lesson lab guides (lesson-01 … lesson-12)
-│   └── lesson-01/ … lesson-12/
+├── harbordesk-lab/                     # HarborDesk AI v1.12.0 live target stack + per-lesson attack/defense scripts
+├── lessons/                            # Per-lesson lab guides (lesson-01 … lesson-13)
+│   └── lesson-01/ … lesson-13/
 ├── stage-02-supply-chain-rce-memory/   # Stage 2 mini-challenges and 1-page PDF cheat sheets
 │   ├── lesson-05-asi04-supply-chain/
 │   └── lesson-08-stage-02-finale/
@@ -102,7 +104,7 @@ With both servers running, from `harbordesk-lab/`:
 pytest -v
 ```
 
-Expected result on HarborDesk AI v1.11.0: **207 passed**.
+Expected result on HarborDesk AI v1.12.0: **241 passed** (207 from Lessons 1–12 plus 34 Lesson 13 MCP tool poisoning checks).
 
 ## Stage 2 resources
 

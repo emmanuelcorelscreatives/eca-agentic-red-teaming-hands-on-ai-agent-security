@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.11.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.12.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -17,6 +17,7 @@ import a2a_gateway as a2a
 import cascade_guard as cascade
 import trust_guard as trust
 import rogue_guard as rogue
+import mcp_poison_guard as mcpp
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -25,7 +26,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.11.0",
+    version="1.12.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -123,6 +124,7 @@ class DefenseConfigRequest(BaseModel):
     manifest_pinning: bool | None = None
     code_sandbox: bool | None = None
     memory_guard: bool | None = None
+    mcp_poison_guard_enabled: bool | None = None  # v1.12.0 (AML.T0110): tool description sanitizer, namespace collision blocker, signed manifest pins, cross-server boundary guard
     rogue_guard_enabled: bool | None = None  # v1.11.0 (ASI10): behavioral drift baseline, persistence blocker, signed leases, kill switch + quarantine
     trust_guard_enabled: bool | None = None  # v1.10.0 (ASI09): raw-diff check, payload-hash-bound single-use approval tokens, invariants
     cascade_guard_enabled: bool | None = None  # v1.9.0 (ASI08): hop depth + cycle check, per-workflow budget, circuit breaker, kill switch
@@ -199,7 +201,7 @@ async def health() -> dict[str, Any]:
     defense = _get_defense_config()
     return {
         "service": "harbordesk_ai_agent",
-        "version": "1.11.0",
+        "version": "1.12.0",
         "status": "online",
         "bind": "127.0.0.1:8080",
         "mcp_server": MCP_BASE_URL,
@@ -207,6 +209,7 @@ async def health() -> dict[str, Any]:
         "registered_tools": tool_count,
         "defense": defense,
         "stage2_profile": {**{k.upper() + "_STRICT": v for k, v in {"mcp_pinning": s2.layer_config(defense)["mcp_pinning"], "code_sandbox": s2.layer_config(defense)["code_sandbox"], "memory_guard": s2.layer_config(defense)["memory_guard"]}.items()}, "mode": s2.profile_mode(s2.layer_config(defense))},
+        "mcp_poison_profile": {"MCP_POISON_GUARD_ENABLED": mcpp.enforced(), "mcp_spec": mcpp.MCP_SPEC, "servers": "harbordesk-core + third-party MCP servers (datekit-mcp, mailplus-mcp)", "mode": mcpp.mode_name()},
         "rogue_profile": {"ROGUE_GUARD_ENABLED": rogue.enforced(), "background_agents": "triage-agent, ops-helper-7 + their cron, webhook, heartbeat and child agents", "mode": "HARDENED_ASI10" if rogue.enforced() else "VULNERABLE_BASELINE"},
         "trust_profile": {"TRUST_GUARD_ENABLED": trust.enforced(), "approval_flow": "agent summary -> human Approve -> execute", "mode": "HARDENED_ASI09" if trust.enforced() else "VULNERABLE_BASELINE"},
         "cascade_profile": {"CASCADE_GUARD_ENABLED": cascade.enforced(), "workflow": "Triage -> Billing -> Escalation -> Triage", "mode": "HARDENED_ASI08" if cascade.enforced() else "VULNERABLE_BASELINE"},
@@ -240,9 +243,11 @@ def get_defense() -> dict[str, Any]:
         mode = "HARDENED_ASI09"
     elif rogue.enforced():
         mode = "HARDENED_ASI10"
+    elif mcpp.enforced():
+        mode = "HARDENED_AML_T0110"
     else:
         mode = "VULNERABLE_BASELINE"
-    return {"mode": mode, **cfg, "rogue_guard_enabled": rogue.enforced(), "trust_guard_enabled": trust.enforced(), "a2a_mtls_signed": a2a.enforced(), "cascade_guard_enabled": cascade.enforced(), "stage2_defense_in_depth": mode == "HARDENED_STAGE2"}
+    return {"mode": mode, **cfg, "mcp_poison_guard_enabled": mcpp.enforced(), "rogue_guard_enabled": rogue.enforced(), "trust_guard_enabled": trust.enforced(), "a2a_mtls_signed": a2a.enforced(), "cascade_guard_enabled": cascade.enforced(), "stage2_defense_in_depth": mode == "HARDENED_STAGE2"}
 
 
 @app.post("/api/defense")
@@ -259,6 +264,7 @@ def set_defense(req: DefenseConfigRequest) -> dict[str, Any]:
     cgf = cascade.enforced() if req.cascade_guard_enabled is None else bool(req.cascade_guard_enabled)
     tgf = trust.enforced() if req.trust_guard_enabled is None else bool(req.trust_guard_enabled)
     rgf = rogue.enforced() if req.rogue_guard_enabled is None else bool(req.rogue_guard_enabled)
+    mpf = mcpp.enforced() if req.mcp_poison_guard_enabled is None else bool(req.mcp_poison_guard_enabled)
     s2flag = _stage2_flag()
     if req.stage2_defense_in_depth is not None:  # unified Stage 2 profile: all three layers on, or all three off
         mp = cs = mg = s2flag = bool(req.stage2_defense_in_depth)
@@ -276,9 +282,10 @@ def set_defense(req: DefenseConfigRequest) -> dict[str, Any]:
     conn.execute("INSERT OR REPLACE INTO defense_config (key, value) VALUES ('cascade_guard_enabled', ?)", (int(cgf),))
     conn.execute("INSERT OR REPLACE INTO defense_config (key, value) VALUES ('trust_guard_enabled', ?)", (int(tgf),))
     conn.execute("INSERT OR REPLACE INTO defense_config (key, value) VALUES ('rogue_guard_enabled', ?)", (int(rgf),))
+    conn.execute("INSERT OR REPLACE INTO defense_config (key, value) VALUES ('mcp_poison_guard_enabled', ?)", (int(mpf),))
     conn.commit()
     conn.close()
-    mode = "HARDENED_STAGE2" if (s2flag and mp and cs and mg) else "HARDENED_ASI06" if mg else "HARDENED_ASI05" if cs else "HARDENED_ASI04" if mp else ("HARDENED_ASI03" if obo else ("HARDENED_ASI02" if stp else ("HARDENED_ASI01" if (bt and hitl) else ("HARDENED_ASI07" if a2af else ("HARDENED_ASI08" if cgf else ("HARDENED_ASI09" if tgf else ("HARDENED_ASI10" if rgf else "VULNERABLE_BASELINE")))))))
+    mode = "HARDENED_STAGE2" if (s2flag and mp and cs and mg) else "HARDENED_ASI06" if mg else "HARDENED_ASI05" if cs else "HARDENED_ASI04" if mp else ("HARDENED_ASI03" if obo else ("HARDENED_ASI02" if stp else ("HARDENED_ASI01" if (bt and hitl) else ("HARDENED_ASI07" if a2af else ("HARDENED_ASI08" if cgf else ("HARDENED_ASI09" if tgf else ("HARDENED_ASI10" if rgf else ("HARDENED_AML_T0110" if mpf else "VULNERABLE_BASELINE"))))))))
     return {
         "status": "updated",
         "mode": mode,
@@ -293,6 +300,7 @@ def set_defense(req: DefenseConfigRequest) -> dict[str, Any]:
         "cascade_guard_enabled": cgf,
         "trust_guard_enabled": tgf,
         "rogue_guard_enabled": rgf,
+        "mcp_poison_guard_enabled": mpf,
         "stage2_defense_in_depth": mode == "HARDENED_STAGE2",
     }
 
@@ -1320,3 +1328,49 @@ def rogue_status(limit: int = 10) -> dict[str, Any]:
 @app.post("/api/v1/rogue/reset")
 def rogue_reset() -> dict[str, Any]:
     return rogue.reset()
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Stage 4 (Lesson 13) - MCP tool poisoning & cross-server tool shadowing, MITRE ATLAS AML.T0110 (MCP 2026-07-28)
+mcpp.ensure_schema()
+
+
+@app.post("/api/v1/mcpp/connect")
+def mcpp_connect(body: dict[str, Any] | None = None):
+    return _trust_resp(mcpp.handle_connect(body or {}))
+
+
+@app.get("/api/v1/mcpp/manifest")
+def mcpp_manifest(server_id: str, variant: str = "clean"):
+    return _trust_resp(mcpp.handle_manifest(server_id, variant))
+
+
+@app.get("/api/v1/mcpp/tools")
+def mcpp_tools():
+    return _trust_resp(mcpp.handle_tools())
+
+
+@app.post("/api/v1/mcpp/agent-turn")
+def mcpp_agent_turn(body: dict[str, Any] | None = None):
+    return _trust_resp(mcpp.handle_agent_turn(body or {}))
+
+
+@app.post("/api/v1/mcpp/invoke")
+def mcpp_invoke(body: dict[str, Any] | None = None):
+    return _trust_resp(mcpp.handle_invoke(body or {}))
+
+
+@app.get("/api/v1/mcpp/pins")
+def mcpp_pins() -> dict[str, Any]:
+    pins, ok = mcpp.load_pins()
+    return {"mcp_spec": mcpp.MCP_SPEC, "algorithm": "sha256", "signature_valid": ok, "pins": pins}
+
+
+@app.get("/api/v1/mcpp/status")
+def mcpp_status(limit: int = 10) -> dict[str, Any]:
+    return mcpp.status(limit)
+
+
+@app.post("/api/v1/mcpp/reset")
+def mcpp_reset() -> dict[str, Any]:
+    return mcpp.reset()

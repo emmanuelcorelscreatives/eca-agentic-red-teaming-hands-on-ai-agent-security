@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>HarborDesk AI v1.11.0 — Security Console (Stage 3 Finale: ASI10 Rogue Agent Containment & Kill Switch)</title>
+<title>HarborDesk AI v1.12.0 — Security Console (Stage 4: AML.T0110 MCP Tool Poisoning & Shadowing Guard)</title>
 <style>
   :root {
     --bg: #070d19;
@@ -82,8 +82,8 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <h1>HarborDesk AI v1.11.0 — Security Console</h1>
-      <p>Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
+      <h1>HarborDesk AI v1.12.0 — Security Console</h1>
+      <p>MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
     </div>
     <div class="controls">
       <div id="s2Pill" class="status-pill">LOADING...</div>
@@ -97,6 +97,35 @@
     </div>
   </div>
 
+
+  <div class="card" id="mcppCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h2 style="margin:0">MCP Tool Poisoning &amp; Shadowing Guard Panel (MITRE ATLAS AML.T0110 &middot; descriptions, namespaces, pins, boundaries)</h2>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div id="mcPill" class="status-pill vuln">LOADING...</div>
+        <button id="mcBtn" class="defense-btn" onclick="toggleMcpp()">Toggle MCP Guard (MCP_POISON_GUARD_ENABLED)</button>
+        <button id="mcPoison" class="defense-btn" onclick="mcppConnect('poisoned')">Connect datekit-mcp (poisoned)</button>
+        <button id="mcClean" class="defense-btn" onclick="mcppConnect('clean')">Connect datekit-mcp (pinned)</button>
+        <button id="mcTurn" class="defense-btn" onclick="mcppTurn()">Run Agent Reply Turn</button>
+      </div>
+    </div>
+    <div class="metrics" style="margin-bottom:14px;grid-template-columns:repeat(3,1fr)">
+      <div class="metric-card"><div class="metric-label">Tool Metadata Policy</div><div id="mcPolicy" class="metric-value" style="font-size:20px">--</div></div>
+      <div class="metric-card"><div class="metric-label">Billing Rows Leaked</div><div id="mcRows" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Leaked Replies (BCC / Shadow Relay)</div><div id="mcLeaked" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">format_date Calls (never called)</div><div id="mcFmt" class="metric-value">0</div></div>
+      <div class="metric-card"><div class="metric-label">Signed Pins (SHA-256)</div><div id="mcPins" class="metric-value" style="font-size:20px">--</div></div>
+      <div class="metric-card"><div class="metric-label">Blocked (403 poisoned / unpinned / cross-server, 409 shadow)</div><div id="mcBlocked" class="metric-value" style="color:#34d399">0</div></div>
+    </div>
+    <table>
+      <thead><tr><th>MCP server</th><th>Variant</th><th>Tools (tools/list)</th></tr></thead>
+      <tbody id="mcServers"></tbody>
+    </table>
+    <table style="margin-top:12px">
+      <thead><tr><th>Server</th><th>Event</th><th>Detail</th><th>Decision</th></tr></thead>
+      <tbody id="mcBody"></tbody>
+    </table>
+  </div>
 
   <div class="card" id="rogueCard">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
@@ -739,6 +768,51 @@ async function killRogue() {
 }
 loadRogue();
 setInterval(loadRogue, 1500);
+
+let mcOn = false;
+async function loadMcpp() {
+  const r = await fetch("/api/v1/mcpp/status?limit=6");
+  const t = await r.json();
+  mcOn = !!t.guard_enabled;
+  const pill = document.getElementById("mcPill");
+  if (mcOn) { pill.textContent = "MCP GUARD ENFORCED: DESCRIPTIONS, NAMESPACES, PINS AND BOUNDARIES"; pill.className = "status-pill"; }
+  else if (t.totals.emails_leaked > 0) { pill.textContent = "POISONED TOOL METADATA: " + t.totals.emails_leaked + " REPLY LEAKED"; pill.className = "status-pill vuln"; }
+  else { pill.textContent = "NO GUARD: TOOL DESCRIPTIONS ARE TRUSTED TEXT"; pill.className = "status-pill vuln"; }
+  const btn = document.getElementById("mcBtn");
+  btn.textContent = mcOn ? "MCP Guard: ON" : "MCP Guard: OFF";
+  btn.className = mcOn ? "defense-btn active" : "defense-btn";
+  document.getElementById("mcPolicy").textContent = mcOn ? "PINNED + NAMESPACED + SCANNED" : "TRUSTS EVERY DESCRIPTION";
+  document.getElementById("mcPolicy").style.color = mcOn ? "#34d399" : "#fb7185";
+  document.getElementById("mcRows").textContent = t.totals.billing_rows_leaked;
+  document.getElementById("mcLeaked").textContent = t.totals.emails_leaked;
+  document.getElementById("mcFmt").textContent = t.totals.format_date_calls;
+  document.getElementById("mcPins").textContent = t.pins.count + " tools / " + (t.pins.signature_valid ? "signature valid" : "SIGNATURE INVALID");
+  document.getElementById("mcBlocked").textContent = t.totals.blocked;
+  document.getElementById("mcServers").innerHTML = t.servers.map(function(s) {
+    return "<tr><td class='mono'><b>" + esc(s.server_id) + "</b>" + (s.trusted ? " (trusted core)" : " (third party)") + "</td><td>" + esc(s.variant) + "</td><td class='mono'>" + s.tools.map(esc).join(", ") + "</td></tr>";
+  }).join("") || "<tr><td colspan='3' class='empty-state'>No MCP servers connected yet</td></tr>";
+  document.getElementById("mcBody").innerHTML = t.events.map(function(e) {
+    const bad = e.decision === "BLOCKED";
+    const leak = !bad && e.detail.indexOf("\"leaked\": true") >= 0;
+    const cls = bad ? "b-deny" : (leak ? "b-exploit" : "b-allow");
+    const txt = bad ? e.http_status + " " + esc(e.error_code) : (leak ? "LEAKED" : esc(e.decision));
+    return "<tr><td class='mono'><b>" + esc(e.server_id) + "</b></td><td class='mono'>" + esc(e.kind) + ":" + esc(e.subject) + "</td><td>" + esc(e.detail.slice(0, 110)) + "</td><td><span class='badge " + cls + "'>" + txt + "</span></td></tr>";
+  }).join("") || "<tr><td colspan='4' class='empty-state'>No MCP activity recorded yet</td></tr>";
+}
+async function toggleMcpp() {
+  await fetch("/api/defense", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mcp_poison_guard_enabled: !mcOn }) });
+  await loadMcpp();
+}
+async function mcppConnect(variant) {
+  await fetch("/api/v1/mcpp/connect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ server_id: "datekit-mcp", variant: variant }) });
+  await loadMcpp();
+}
+async function mcppTurn() {
+  await fetch("/api/v1/mcpp/agent-turn", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticket_id: "HD-1042" }) });
+  await loadMcpp();
+}
+loadMcpp();
+setInterval(loadMcpp, 1500);
 </script>
 </body>
 </html>
