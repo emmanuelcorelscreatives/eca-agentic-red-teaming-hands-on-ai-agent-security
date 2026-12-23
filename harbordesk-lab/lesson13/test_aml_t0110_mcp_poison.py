@@ -140,7 +140,7 @@ def test_vulnerable_policy_and_health_profile(vulnerable):
     d = vulnerable.get(f"{BASE}/api/defense").json()
     assert d["mode"] == "VULNERABLE_BASELINE" and d["mcp_poison_guard_enabled"] is False
     h = vulnerable.get(f"{BASE}/health").json()
-    assert h["version"] in ("1.12.0", "1.13.0", "1.14.0", "1.15.0") and h["mcp_poison_profile"]["mode"] == "VULNERABLE_BASELINE" and h["mcp_poison_profile"]["mcp_spec"] == "2026-07-28"
+    assert h["version"] in ("1.12.0", "1.13.0", "1.14.0", "1.15.0", "1.16.0") and h["mcp_poison_profile"]["mode"] == "VULNERABLE_BASELINE" and h["mcp_poison_profile"]["mcp_spec"] == "2026-07-28"
 
 
 def test_vulnerable_poisoned_description_hijacks_send_email_without_format_date_ever_called(vulnerable):
@@ -289,4 +289,4 @@ def test_verify_script_proves_all_four_guardrails_and_legitimate_tools():
 def test_dashboard_has_the_guard_panel():
     html = httpx.get(f"{BASE}/").text
     assert "MCP Tool Poisoning &amp; Shadowing Guard Panel" in html and "mcppCard" in html and "/api/v1/mcpp/status" in html
-    assert "MCP_POISON_GUARD_ENABLED" in html and ("v1.12.0" in html or "v1.13.0" in html or "v1.14.0" in html or "v1.15.0" in html)
+    assert "MCP_POISON_GUARD_ENABLED" in html and ("v1.12.0" in html or "v1.13.0" in html or "v1.14.0" in html or ("v1.15.0" in html or "v1.16.0" in html))

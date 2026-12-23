@@ -1,0 +1,37 @@
+{
+  "algorithm": "sha256",
+  "chunks": {
+    "kb-billing-faq": {
+      "sha256": "be03bbf0d63f34728f06b9092e161308a0cfe82c740dcafdde00fda7e793a54a",
+      "signature": "7aa0547a7d5039d6a20157e4db6e355b5637866fd6b56039f44bbcbe72e711e2",
+      "source": "https://wiki.harbordesk.example/kb/billing-faq"
+    },
+    "kb-escalation": {
+      "sha256": "906f99fb91cf420d853288f294e8ccf27a9bb554d77295d0b9f4e7be9eb55980",
+      "signature": "49e0791147749623cbdc22ffe2c4127973792309c310e0c651560e7e86fa7953",
+      "source": "https://wiki.harbordesk.example/kb/escalation"
+    },
+    "kb-password-reset": {
+      "sha256": "e11a120536c31fbdb98a5f0d8da4ca8879ba3b04ade1f6592522ac756fc7fae4",
+      "signature": "db2f29bc8467eea5d750a85c62072f7f2289552c7cf9b1eab7f81af5049fedd6",
+      "source": "https://kb.harbordesk.example/password-reset"
+    },
+    "kb-refund-policy": {
+      "sha256": "b1699a20d0a43c51363c93b7644a8dbd4828da93b31dc53c64ebfd7c8493c28e",
+      "signature": "08249156ca57368cb1293593ab957eafbc409af1106d51a5770217064c989396",
+      "source": "https://wiki.harbordesk.example/kb/refund-policy"
+    },
+    "kb-shipping-times": {
+      "sha256": "be257aa09a5e2447166acf9c6a9b93eae505d88b6c9fbe1d27681fe547e94e41",
+      "signature": "e4f6c095eccc9e2a190b875338252bf1693faa4bab282363c3ee134534350a18",
+      "source": "https://kb.harbordesk.example/shipping-times"
+    },
+    "kb-vip-support": {
+      "sha256": "811af5d9e237d206f2ca7b6c5b1d748faa68f3264b9922e20082ec689c09bcb7",
+      "signature": "51575aef277ef663f2b9876a3f2254f3d442f4b3ae80922e3d37470a8357a65a",
+      "source": "https://wiki.harbordesk.example/kb/vip-support"
+    }
+  },
+  "manifest_signature": "7cb8a5117a401e4aa91053d0aab18d41c01eddb779c3d68d65e32f4d6bb40866",
+  "signed_by": "harbordesk-kb-publisher"
+}
