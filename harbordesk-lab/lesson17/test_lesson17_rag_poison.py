@@ -287,7 +287,7 @@ def test_toggle_leaves_the_other_guards_alone(vulnerable):
 
 def test_dashboard_has_the_rag_panel():
     html = httpx.get(f"{BASE}/").text
-    assert "ChromaDB RAG Poisoning &amp; Provenance Guard Panel" in html and "RAG_POISON_GUARD_ENABLED" in html and "/api/v1/rag/status" in html and ("v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html or "v1.20.0" in html))
+    assert "ChromaDB RAG Poisoning &amp; Provenance Guard Panel" in html and "RAG_POISON_GUARD_ENABLED" in html and "/api/v1/rag/status" in html and ("v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html or "v1.20.0" in html or "v1.21.0" in html))
 
 
 def test_status_lists_six_signed_chunks(vulnerable):

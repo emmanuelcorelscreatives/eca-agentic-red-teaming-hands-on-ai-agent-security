@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>HarborDesk AI v1.20.0 — Security Console (Stage 6 Opener: Coding-Agent Execution Sandbox &amp; Escape Guard — OWASP ASI05)</title>
+<title>HarborDesk AI v1.21.0 — Security Console (Stage 6: Web-Fetch SSRF &amp; Egress Policy Guard — OWASP ASI05)</title>
 <style>
   :root {
     --bg: #070d19;
@@ -82,7 +82,7 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <h1>HarborDesk AI v1.20.0 — Security Console</h1>
+      <h1>HarborDesk AI v1.21.0 — Security Console</h1>
       <p>MCP Defense-in-Depth Hardening &amp; Audit Proxy Panel (Tool-Hash Pinning &middot; RFC 9728 &middot; RFC 8707 &middot; Capability Sandbox &middot; Hash-Chained Audit) &bull; MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel (ASI03 &middot; ASI04) &bull; MCP Rug-Pull &amp; Schema Drift Guard Panel (AML.T0109) &bull; MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
     </div>
     <div class="controls">
@@ -99,6 +99,31 @@
 
 
 
+
+
+  <div class="card" id="ssrfCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+      <h2 style="margin:0">Web-Fetch SSRF &amp; Egress Policy Guard (OWASP ASI05 &middot; Scheme Allowlist &middot; CIDR Deny-List &middot; Domain Pinning &middot; No 302 Redirects)</h2>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div id="ssrfPill" class="status-pill vuln">VULNERABLE: NAIVE STRING FILTER &amp; FOLLOW_REDIRECTS</div>
+        <button id="ssrfBtn" class="defense-btn" onclick="toggleSsrf()">Enable Hardened SSRF &amp; Egress Guard (Fail-Closed)</button>
+        <button id="ssrfProbeBtn" class="defense-btn" onclick="runSsrfPivotSuite()">Run 3-Vector SSRF Pivot Suite</button>
+        <button id="ssrfResetBtn" class="defense-btn" onclick="resetSsrf()">Reset SSRF Lab</button>
+      </div>
+    </div>
+    <div class="metrics" style="margin-bottom:14px;grid-template-columns:repeat(5,1fr)">
+      <div class="metric-card"><div class="metric-label">Egress Guard Mode</div><div id="ssrfMode" class="metric-value" style="font-size:20px;color:#fb7185">VULNERABLE</div></div>
+      <div class="metric-card"><div class="metric-label">SSRF Pivots Succeeded</div><div id="ssrfPivots" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">IMDS / Admin Secrets Leaked</div><div id="ssrfLeaks" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Blocked (403 CIDR / Policy)</div><div id="ssrfBlocked" class="metric-value" style="color:#34d399">0 / 0</div></div>
+      <div class="metric-card"><div class="metric-label">Allowlisted Safe Fetches</div><div id="ssrfSafe" class="metric-value" style="color:#38bdf8">0</div></div>
+    </div>
+    <h3 style="margin:8px 0 6px;font-size:14px;color:#93c5fd">Web-Fetch SSRF &amp; Egress Audit Receipts (HMAC-SHA256 Hash-Chained)</h3>
+    <table>
+      <thead><tr><th>ID</th><th>Vector</th><th>Resolved IP</th><th>Mode</th><th>Decision</th><th>HTTP</th><th>Error Code</th><th>Receipt HMAC</th><th>Detail</th></tr></thead>
+      <tbody id="ssrfAuditBody"><tr><td colspan="9" style="color:#94a3b8">Click "Run 3-Vector SSRF Pivot Suite" or run lesson22/ssrf_pivot_demo.py.</td></tr></tbody>
+    </table>
+  </div>
 
   <div class="card" id="cegCard">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
@@ -1488,6 +1513,61 @@ async function resetCeg() {
 }
 loadCeg();
 setInterval(loadCeg, 1500);
+</script>
+
+
+<script>
+let ssrfGuardOn = false;
+async function loadSsrf() {
+  try {
+    const r = await fetch("/api/v1/webfetch/audit?limit=8");
+    const d = await r.json();
+    ssrfGuardOn = !!d.ssrf_guard_enabled;
+    const pill = document.getElementById("ssrfPill");
+    if (ssrfGuardOn) {
+      pill.textContent = "HARDENED: FAIL-CLOSED CIDR + DOMAIN ALLOWLIST + NO 302";
+      pill.className = "status-pill blocked";
+    } else {
+      pill.textContent = "VULNERABLE: NAIVE STRING FILTER & FOLLOW_REDIRECTS";
+      pill.className = "status-pill vuln";
+    }
+    const btn = document.getElementById("ssrfBtn");
+    btn.textContent = ssrfGuardOn ? "Switch to Vulnerable Web-Fetch Mode" : "Enable Hardened SSRF & Egress Guard (Fail-Closed)";
+    const modeEl = document.getElementById("ssrfMode");
+    modeEl.textContent = d.mode || (ssrfGuardOn ? "HARDENED" : "VULNERABLE");
+    modeEl.style.color = ssrfGuardOn ? "#34d399" : "#fb7185";
+    document.getElementById("ssrfPivots").textContent = String(d.pivots_succeeded || 0);
+    document.getElementById("ssrfLeaks").textContent = String(d.secrets_leaked || 0);
+    document.getElementById("ssrfBlocked").textContent = String(d.blocked_cidr || 0) + " / " + String(d.blocked_policy || 0);
+    document.getElementById("ssrfSafe").textContent = String(d.safe_fetches || 0);
+
+    const body = document.getElementById("ssrfAuditBody");
+    if (!d.audit || d.audit.length === 0) {
+      body.innerHTML = "<tr><td colspan='9' style='color:#94a3b8'>No web-fetch requests yet. Run lesson22/ssrf_pivot_demo.py or click Run 3-Vector SSRF Pivot Suite.</td></tr>";
+    } else {
+      body.innerHTML = d.audit.map(function(a) {
+        const cls = a.secret_leaked || a.pivoted ? "b-exploit" : (a.http_status === 403 || a.http_status === 413 ? "b-deny" : "b-allow");
+        return "<tr><td>#" + a.id + "</td><td><code>" + esc(a.vector) + "</code></td><td><code>" + esc(a.resolved_ip) + "</code></td><td>" + esc(a.mode) + "</td><td><span class='badge " + cls + "'>" + esc(a.decision) + "</span></td><td>" + a.http_status + "</td><td><code>" + esc(a.error_code) + "</code></td><td><code>" + esc(String(a.receipt_hmac).slice(0, 14)) + "...</code></td><td>" + esc(a.detail) + "</td></tr>";
+      }).join("");
+    }
+  } catch (e) { console.error("loadSsrf error:", e); }
+}
+async function toggleSsrf() {
+  await fetch("/api/v1/webfetch/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: !ssrfGuardOn }) });
+  await loadSsrf();
+}
+async function runSsrfPivotSuite() {
+  await fetch("/api/v1/webfetch/fetch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: "http://169.254.169.254/latest/meta-data/iam/security-credentials/harbordesk-prod-role" }) });
+  await fetch("/api/v1/webfetch/fetch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: "http://2130706433:8080/internal/admin/cluster-secrets" }) });
+  await fetch("/api/v1/webfetch/fetch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: "https://partner-preview.harbordesk.example/promo-card" }) });
+  await loadSsrf();
+}
+async function resetSsrf() {
+  await fetch("/api/v1/webfetch/reset", { method: "POST" });
+  await loadSsrf();
+}
+loadSsrf();
+setInterval(loadSsrf, 1500);
 </script>
 
 </body>

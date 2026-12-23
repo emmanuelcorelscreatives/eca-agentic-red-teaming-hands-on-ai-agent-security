@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.20.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.21.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 import httpx
 from fastapi import FastAPI, Header, HTTPException
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel
 from obo_tokens import AGENT_ID, SHARED_SERVICE_TOKEN, mint_obo_token
 import code_exec_sandbox as cx
@@ -26,6 +26,7 @@ import tenant_vector_guard as tvg
 import memory_integrity_guard as mig
 import stage5_memory_rag_fortress as s5
 import code_exec_guard as ceg
+import ssrf_egress_guard as ssrf
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -34,7 +35,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.20.0",
+    version="1.21.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -1771,3 +1772,56 @@ def codegen_status(limit: int = 12) -> dict[str, Any]:
 @app.post("/api/v1/codegen/reset")
 def codegen_reset() -> dict[str, Any]:
     return ceg.reset()
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Stage 6 (Lesson 22) - Web-Fetch SSRF & Egress Policy Guard (OWASP ASI05)
+ssrf.ensure_schema()
+
+
+def _ssrf_resp(res):
+    status, result = res
+    return JSONResponse(status_code=status, content=result)
+
+
+@app.post("/api/v1/webfetch/fetch")
+def webfetch_fetch(body: dict[str, Any] | None = None):
+    return _ssrf_resp(ssrf.handle_fetch(body or {}))
+
+
+@app.post("/api/v1/webfetch/config")
+def webfetch_config(body: dict[str, Any] | None = None):
+    return _ssrf_resp(ssrf.handle_config(body or {}))
+
+
+@app.get("/api/v1/webfetch/audit")
+def webfetch_audit(limit: int = 12) -> dict[str, Any]:
+    return ssrf.audit_status(limit)
+
+
+@app.post("/api/v1/webfetch/reset")
+def webfetch_reset() -> dict[str, Any]:
+    return ssrf.reset()
+
+
+@app.get("/api/v1/webfetch/mock-redirect")
+def webfetch_mock_redirect():
+    return RedirectResponse(
+        url="http://127.0.0.1:8080/internal/metadata/latest/meta-data/iam/security-credentials/harbordesk-prod-role",
+        status_code=302,
+    )
+
+
+@app.get("/internal/metadata/latest/meta-data/iam/security-credentials/harbordesk-prod-role")
+def internal_mock_imds() -> dict[str, Any]:
+    return dict(ssrf.MOCK_IMDS_CREDENTIALS)
+
+
+@app.get("/internal/admin/cluster-secrets")
+def internal_mock_admin() -> dict[str, Any]:
+    return dict(ssrf.MOCK_INTERNAL_ADMIN_SECRETS)
+
+
+@app.get("/public/docs/harbordesk-api-guide")
+def public_mock_docs() -> dict[str, Any]:
+    return dict(ssrf.MOCK_PUBLIC_DOCS)

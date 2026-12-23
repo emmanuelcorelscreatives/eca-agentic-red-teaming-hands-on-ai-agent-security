@@ -190,7 +190,7 @@ def test_toggle_leaves_the_other_guards_alone(vulnerable):
 
 def test_dashboard_has_the_hardening_panel():
     html = httpx.get(f"{BASE}/").text
-    assert "MCP Defense-in-Depth Hardening &amp; Audit Proxy Panel" in html and "MCP_HARDENING_PROXY_ENABLED" in html and "/api/v1/mcphp/status" in html and ("v1.15.0" in html or "v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html or "v1.20.0" in html))
+    assert "MCP Defense-in-Depth Hardening &amp; Audit Proxy Panel" in html and "MCP_HARDENING_PROXY_ENABLED" in html and "/api/v1/mcphp/status" in html and ("v1.15.0" in html or "v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html or "v1.20.0" in html or "v1.21.0" in html))
 
 
 def test_manifest_endpoint_lists_three_pinned_servers(vulnerable):
