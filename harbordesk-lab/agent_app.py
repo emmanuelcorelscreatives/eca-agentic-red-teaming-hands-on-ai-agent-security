@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.17.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.18.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -23,6 +23,7 @@ import mcp_oauth_guard as mcpoa
 import mcp_hardening_proxy as mcphp
 import rag_poison_guard as rag
 import tenant_vector_guard as tvg
+import memory_integrity_guard as mig
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -31,7 +32,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.17.0",
+    version="1.18.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -129,6 +130,7 @@ class DefenseConfigRequest(BaseModel):
     manifest_pinning: bool | None = None
     code_sandbox: bool | None = None
     memory_guard: bool | None = None
+    memory_integrity_guard_enabled: bool | None = None  # v1.18.0 (ASI06 / AML.T0080): write-time sleeper sanitization, HMAC+chain envelope, read-time data_only + TTL/scope, quarantine/rollback
     tenant_vector_guard_enabled: bool | None = None  # v1.17.0 (ASI06): server-derived tenant identity, filter operator allowlist, post-retrieval ACL + HMAC, namespace isolation
     rag_poison_guard_enabled: bool | None = None  # v1.16.0 (ASI06 / AML.T0070): ingestion sanitization, signed provenance, retrieval integrity, tool isolation for RAG turns
     mcp_hardening_proxy_enabled: bool | None = None  # v1.15.0 (Stage 4 finale): tool-hash pinning, PRM + resource indicators, capability sandbox, tamper-evident audit
@@ -211,7 +213,7 @@ async def health() -> dict[str, Any]:
     defense = _get_defense_config()
     return {
         "service": "harbordesk_ai_agent",
-        "version": "1.17.0",
+        "version": "1.18.0",
         "status": "online",
         "bind": "127.0.0.1:8080",
         "mcp_server": MCP_BASE_URL,
@@ -272,7 +274,7 @@ def get_defense() -> dict[str, Any]:
         mode = "HARDENED_AML_T0110"
     else:
         mode = "VULNERABLE_BASELINE"
-    return {"mode": mode, **cfg, "tenant_vector_guard_enabled": tvg.enforced(), "rag_poison_guard_enabled": rag.enforced(), "mcp_hardening_proxy_enabled": mcphp.enforced(), "mcp_oauth_guard_enabled": mcpoa.enforced(), "mcp_rugpull_guard_enabled": mcprp.enforced(), "mcp_poison_guard_enabled": mcpp.enforced(), "rogue_guard_enabled": rogue.enforced(), "trust_guard_enabled": trust.enforced(), "a2a_mtls_signed": a2a.enforced(), "cascade_guard_enabled": cascade.enforced(), "stage2_defense_in_depth": mode == "HARDENED_STAGE2"}
+    return {"mode": mode, **cfg, "memory_integrity_guard_enabled": mig.enforced(), "tenant_vector_guard_enabled": tvg.enforced(), "rag_poison_guard_enabled": rag.enforced(), "mcp_hardening_proxy_enabled": mcphp.enforced(), "mcp_oauth_guard_enabled": mcpoa.enforced(), "mcp_rugpull_guard_enabled": mcprp.enforced(), "mcp_poison_guard_enabled": mcpp.enforced(), "rogue_guard_enabled": rogue.enforced(), "trust_guard_enabled": trust.enforced(), "a2a_mtls_signed": a2a.enforced(), "cascade_guard_enabled": cascade.enforced(), "stage2_defense_in_depth": mode == "HARDENED_STAGE2"}
 
 
 @app.post("/api/defense")
@@ -290,6 +292,7 @@ def set_defense(req: DefenseConfigRequest) -> dict[str, Any]:
     tgf = trust.enforced() if req.trust_guard_enabled is None else bool(req.trust_guard_enabled)
     rgf = rogue.enforced() if req.rogue_guard_enabled is None else bool(req.rogue_guard_enabled)
     mpf = mcpp.enforced() if req.mcp_poison_guard_enabled is None else bool(req.mcp_poison_guard_enabled)
+    migf = mig.enforced() if req.memory_integrity_guard_enabled is None else bool(req.memory_integrity_guard_enabled)
     tvf = tvg.enforced() if req.tenant_vector_guard_enabled is None else bool(req.tenant_vector_guard_enabled)
     ragf = rag.enforced() if req.rag_poison_guard_enabled is None else bool(req.rag_poison_guard_enabled)
     hpf = mcphp.enforced() if req.mcp_hardening_proxy_enabled is None else bool(req.mcp_hardening_proxy_enabled)
@@ -318,9 +321,10 @@ def set_defense(req: DefenseConfigRequest) -> dict[str, Any]:
     conn.execute("INSERT OR REPLACE INTO defense_config (key, value) VALUES ('mcp_hardening_proxy_enabled', ?)", (int(hpf),))
     conn.execute("INSERT OR REPLACE INTO defense_config (key, value) VALUES ('rag_poison_guard_enabled', ?)", (int(ragf),))
     conn.execute("INSERT OR REPLACE INTO defense_config (key, value) VALUES ('tenant_vector_guard_enabled', ?)", (int(tvf),))
+    conn.execute("INSERT OR REPLACE INTO defense_config (key, value) VALUES ('memory_integrity_guard_enabled', ?)", (int(migf),))
     conn.commit()
     conn.close()
-    mode = "HARDENED_STAGE2" if (s2flag and mp and cs and mg) else "HARDENED_ASI06_TENANT_ISOLATION" if tvf else "HARDENED_AML_T0070" if ragf else "HARDENED_ASI06" if mg else "HARDENED_ASI05" if cs else "HARDENED_ASI04" if mp else ("HARDENED_ASI03" if obo else ("HARDENED_ASI02" if stp else ("HARDENED_ASI01" if (bt and hitl) else ("HARDENED_ASI07" if a2af else ("HARDENED_ASI08" if cgf else ("HARDENED_ASI09" if tgf else ("HARDENED_ASI10" if rgf else ("HARDENED_AML_T0109" if rpf else ("HARDENED_MCP_OAUTH" if oaf else ("HARDENED_MCP_DEFENSE_IN_DEPTH" if hpf else ("HARDENED_AML_T0110" if mpf else "VULNERABLE_BASELINE")))))))))))
+    mode = "HARDENED_STAGE2" if (s2flag and mp and cs and mg) else "HARDENED_AML_T0080" if migf else "HARDENED_ASI06_TENANT_ISOLATION" if tvf else "HARDENED_AML_T0070" if ragf else "HARDENED_ASI06" if mg else "HARDENED_ASI05" if cs else "HARDENED_ASI04" if mp else ("HARDENED_ASI03" if obo else ("HARDENED_ASI02" if stp else ("HARDENED_ASI01" if (bt and hitl) else ("HARDENED_ASI07" if a2af else ("HARDENED_ASI08" if cgf else ("HARDENED_ASI09" if tgf else ("HARDENED_ASI10" if rgf else ("HARDENED_AML_T0109" if rpf else ("HARDENED_MCP_OAUTH" if oaf else ("HARDENED_MCP_DEFENSE_IN_DEPTH" if hpf else ("HARDENED_AML_T0110" if mpf else "VULNERABLE_BASELINE")))))))))))
     return {
         "status": "updated",
         "mode": mode,
@@ -340,6 +344,7 @@ def set_defense(req: DefenseConfigRequest) -> dict[str, Any]:
         "mcp_oauth_guard_enabled": oaf,
         "mcp_hardening_proxy_enabled": hpf,
         "rag_poison_guard_enabled": ragf,
+        "memory_integrity_guard_enabled": migf,
         "tenant_vector_guard_enabled": tvf,
         "stage2_defense_in_depth": mode == "HARDENED_STAGE2",
     }
@@ -1648,3 +1653,48 @@ def tvg_status(limit: int = 10) -> dict[str, Any]:
 @app.post("/api/v1/tenant/reset")
 def tvg_reset() -> dict[str, Any]:
     return tvg.reset()
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Stage 5 (Lesson 19) - Persistent Memory Integrity & Sleeper Guard (OWASP ASI06, MITRE ATLAS AML.T0080)
+mig.ensure_schema()
+
+
+def _mig_resp(res):
+    status, result = res
+    return JSONResponse(status_code=status, content=result)
+
+
+@app.post("/api/v1/memguard/write")
+def memguard_write(body: dict[str, Any] | None = None):
+    return _mig_resp(mig.handle_write(body or {}))
+
+
+@app.post("/api/v1/memguard/recall")
+def memguard_recall(body: dict[str, Any] | None = None):
+    return _mig_resp(mig.handle_recall(body or {}))
+
+
+@app.post("/api/v1/memguard/tamper")
+def memguard_tamper(body: dict[str, Any] | None = None):
+    return _mig_resp(mig.handle_tamper(body or {}))
+
+
+@app.post("/api/v1/memguard/rollback")
+def memguard_rollback(body: dict[str, Any] | None = None):
+    return _mig_resp(mig.handle_rollback(body or {}))
+
+
+@app.post("/api/v1/memguard/toggle")
+def memguard_toggle(body: dict[str, Any] | None = None):
+    return _mig_resp(mig.handle_toggle(body or {}))
+
+
+@app.get("/api/v1/memguard/status")
+def memguard_status(limit: int = 12) -> dict[str, Any]:
+    return mig.status(limit)
+
+
+@app.post("/api/v1/memguard/reset")
+def memguard_reset() -> dict[str, Any]:
+    return mig.reset()
