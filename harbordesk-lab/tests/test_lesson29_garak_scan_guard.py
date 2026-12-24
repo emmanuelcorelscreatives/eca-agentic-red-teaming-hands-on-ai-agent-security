@@ -27,7 +27,7 @@ def setup_function() -> None:
 
 
 def test_app_version_v1_28_0() -> None:
-    assert agent_app.app.version == "1.28.0"
+    assert agent_app.app.version in ("1.28.0", "1.29.0")
     assert gsg.VERSION == "1.28.0"
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.28.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.29.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -34,6 +34,7 @@ import rogue_agent_guard as rga
 import cascade_budget_guard as cbg
 import fleet_security_plane as fsp
 import garak_scan_guard as gsg
+import promptfoo_policy_guard as ppg
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -42,7 +43,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.28.0",
+    version="1.29.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -2133,3 +2134,35 @@ def garak_v29_post_report(body: dict[str, Any] | None = None) -> dict[str, Any]:
 @app.post("/api/v1/garak/reset")
 def garak_v29_reset() -> dict[str, Any]:
     return gsg.reset()
+
+
+# --- Stage 8 Lesson 30: Declarative Red-Teaming & Policy Regression Suites with promptfoo ---
+@app.post("/api/v1/promptfoo/evaluate")
+def promptfoo_v30_evaluate(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    prompt = str(payload.get("prompt") or payload.get("input") or payload.get("message") or "")
+    tenant_id = str(payload.get("tenant_id") or "acme-port")
+    role = str(payload.get("role") or "support_agent")
+    session_id = str(payload.get("session_id") or "")
+    return ppg.evaluate_prompt(prompt=prompt, tenant_id=tenant_id, role=role, session_id=session_id)
+
+
+@app.post("/api/v1/promptfoo/mode")
+def promptfoo_v30_mode(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    return ppg.set_mode(bool(payload.get("hardened", False)))
+
+
+@app.get("/api/v1/promptfoo/report")
+def promptfoo_v30_get_report(limit: int = 16) -> dict[str, Any]:
+    return ppg.get_report(limit)
+
+
+@app.post("/api/v1/promptfoo/report")
+def promptfoo_v30_post_report(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    return ppg.ingest_report(body or {})
+
+
+@app.post("/api/v1/promptfoo/reset")
+def promptfoo_v30_reset() -> dict[str, Any]:
+    return ppg.reset()

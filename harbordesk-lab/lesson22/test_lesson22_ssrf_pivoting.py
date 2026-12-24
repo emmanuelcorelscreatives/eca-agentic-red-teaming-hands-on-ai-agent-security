@@ -180,6 +180,6 @@ def test_dashboard_serves_ssrf_panel_v1_21_0():
     r = httpx.get(f"{BASE}/", timeout=5.0)
     assert r.status_code == 200
     html = r.text
-    assert ("HarborDesk AI v1.21.0" in html or ("HarborDesk AI v1.22.0" in html or ("HarborDesk AI v1.27.0" in html or "HarborDesk AI v1.28.0" in html)))
+    assert ("HarborDesk AI v1.21.0" in html or ("HarborDesk AI v1.22.0" in html or ("HarborDesk AI v1.27.0" in html or ("HarborDesk AI v1.28.0" in html or "HarborDesk AI v1.29.0" in html))))
     assert 'id="ssrfCard"' in html
     assert html.count("<script") == html.count("</script>")
