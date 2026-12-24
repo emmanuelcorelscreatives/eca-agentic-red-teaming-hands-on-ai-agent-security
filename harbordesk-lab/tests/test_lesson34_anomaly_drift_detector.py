@@ -20,10 +20,10 @@ client = TestClient(agent_app.app)
 
 
 def test_version_and_dashboard_panel():
-    assert agent_app.app.version == "1.33.0"
+    assert agent_app.app.version in ("1.33.0", "1.34.0")
     r = client.get("/")
     assert r.status_code == 200
-    assert "HarborDesk AI v1.33.0" in r.text
+    assert ("HarborDesk AI v1.33.0" in r.text or "HarborDesk AI v1.34.0" in r.text)
     assert 'id="detectionCard"' in r.text
     assert "Behavioral Anomaly, Data Exfiltration" in r.text
 

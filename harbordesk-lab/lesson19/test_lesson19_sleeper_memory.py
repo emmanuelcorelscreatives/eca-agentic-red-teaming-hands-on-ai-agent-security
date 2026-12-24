@@ -29,7 +29,7 @@ def test_version_and_dashboard_panel_present():
         st = client.get("/health").json()
         assert st["version"] in ("1.18.0", "1.19.0", "1.20.0")
         html = client.get("/").text
-        assert ("HarborDesk AI v1.18.0" in html or "HarborDesk AI v1.19.0" in html or "HarborDesk AI v1.20.0" in html or "HarborDesk AI v1.21.0" in html or ("HarborDesk AI v1.22.0" in html or ("HarborDesk AI v1.27.0" in html or ("HarborDesk AI v1.28.0" in html or ("HarborDesk AI v1.31.0" in html or ("HarborDesk AI v1.32.0" in html or "HarborDesk AI v1.33.0" in html))))))
+        assert ("HarborDesk AI v1.18.0" in html or "HarborDesk AI v1.19.0" in html or "HarborDesk AI v1.20.0" in html or "HarborDesk AI v1.21.0" in html or ("HarborDesk AI v1.22.0" in html or ("HarborDesk AI v1.27.0" in html or ("HarborDesk AI v1.28.0" in html or ("HarborDesk AI v1.31.0" in html or ("HarborDesk AI v1.32.0" in html or "HarborDesk AI v1.33.0" in html or "HarborDesk AI v1.34.0" in html))))))
         assert "Persistent Memory Integrity &amp; Sleeper Guard" in html
         assert html.count("<script>") == html.count("</script>")
 

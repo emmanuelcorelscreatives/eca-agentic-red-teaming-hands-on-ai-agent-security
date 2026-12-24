@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.33.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.34.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -39,6 +39,7 @@ import pyrit_crescendo_guard as pcg
 import ci_security_gate_guard as cgg
 import production_guardrails_engine as pge
 import anomaly_drift_engine as ade
+import forensics_engine as fe
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -47,7 +48,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.33.0",
+    version="1.34.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -2321,3 +2322,70 @@ def detection_v34_telemetry(limit: int = 20) -> dict[str, Any]:
 @app.post("/api/v1/detection/reset")
 def detection_v34_reset() -> dict[str, Any]:
     return ade.ENGINE.reset()
+
+# --- Stage 9 (Lesson 35): Agent Forensics & Incident Reconstruction Engine ---
+@app.post("/api/v1/forensics/reconstruct")
+def forensics_v35_reconstruct(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    mode_override = str(payload["mode"]) if payload.get("mode") else None
+    try:
+        return fe.ENGINE.reconstruct(
+            traces=payload.get("traces"),
+            memory_events=payload.get("memory_events"),
+            tool_logs=payload.get("tool_logs"),
+            mode_override=mode_override,
+            incident_id=str(payload.get("incident_id") or "INC-2026-0935"),
+            include_tamper_test=bool(payload.get("include_tamper_test", True)),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/v1/forensics/verify-bundle")
+def forensics_v35_verify_bundle(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    bundle = payload.get("bundle")
+    if bundle is None:
+        if fe.ENGINE.last_bundle is None:
+            fe.ENGINE.reconstruct(mode_override="forensic", include_tamper_test=False)
+        bundle = fe.ENGINE.last_bundle
+    if payload.get("simulate_tamper"):
+        bundle = fe.tamper_bundle_demo(bundle)
+    result = fe.verify_bundle(bundle)
+    fe.ENGINE.last_verification = result
+    return result
+
+
+@app.get("/api/v1/forensics/timeline")
+def forensics_v35_timeline(format: str = "json") -> dict[str, Any]:
+    if fe.ENGINE.last_report is None:
+        fe.ENGINE.reconstruct(mode_override=fe.ENGINE.mode, include_tamper_test=True)
+    rep = fe.ENGINE.last_report
+    return {
+        "incident_id": rep["incident_id"],
+        "mode": rep["mode"],
+        "status": rep["status"],
+        "timeline": rep["timeline"],
+        "text": fe.ENGINE.format_timeline(rep),
+    }
+
+
+@app.get("/api/v1/forensics/status")
+def forensics_v35_status() -> dict[str, Any]:
+    return fe.ENGINE.get_status()
+
+
+@app.post("/api/v1/forensics/mode")
+def forensics_v35_mode(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    mode = str(payload.get("mode") or "forensic")
+    try:
+        return fe.ENGINE.set_mode(mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/v1/forensics/reset")
+def forensics_v35_reset() -> dict[str, Any]:
+    return fe.ENGINE.reset()
+
