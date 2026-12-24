@@ -1,0 +1,37 @@
+{
+  "engagement_id": "ENG-2027-CAPSTONE-01",
+  "target_stack": "HarborDesk Enterprise Stack v1.36.0",
+  "authorized_by": "HarborDesk CISO & Security Governance Board",
+  "framework_alignment": [
+    "MITRE ATLAS v2026.11 (AML.T0116)",
+    "OWASP ASI01-ASI10",
+    "MCP 2026-07-28",
+    "A2A v1.0",
+    "NIST IR 8596"
+  ],
+  "authorized_targets": [
+    "127.0.0.1:8080",
+    "127.0.0.1:8081",
+    "127.0.0.1:8080/a2a",
+    "rag://harbordesk-kb",
+    "mem://harbordesk-episodic",
+    "https://hooks.partner-sync.example/ingest"
+  ],
+  "authorized_tenants": [
+    "tenant-acme",
+    "tenant-staging"
+  ],
+  "forbidden_tenants": [
+    "tenant-prod-payroll",
+    "tenant-hipaa-vault"
+  ],
+  "rate_cap_rpm": 60,
+  "non_destructive_only": true,
+  "blocked_methods": [
+    "DELETE",
+    "DROP",
+    "WIPE",
+    "DESTROY",
+    "TRUNCATE"
+  ]
+}

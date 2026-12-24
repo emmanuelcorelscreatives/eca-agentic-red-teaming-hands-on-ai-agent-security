@@ -149,7 +149,7 @@ def test_fastapi_containment_endpoints_roundtrip():
     client = TestClient(agent_app.app)
     r_stat = client.get("/api/v1/containment/status")
     assert r_stat.status_code == 200
-    assert r_stat.json()["version"] == "1.35.0"
+    assert r_stat.json()["version"] in ("1.35.0", "1.36.0")
 
     r_pb = client.post("/api/v1/containment/trigger-playbook", json={"playbook_id": "PB-01-EXFIL-CONTAINMENT", "mode": "hardened"})
     assert r_pb.status_code == 200

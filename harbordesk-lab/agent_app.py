@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.35.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.36.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -41,6 +41,7 @@ import production_guardrails_engine as pge
 import anomaly_drift_engine as ade
 import forensics_engine as fe
 import containment_engine as ce
+import capstone_recon as cap_recon
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -49,7 +50,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.35.0",
+    version="1.36.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -2483,3 +2484,50 @@ def containment_v36_verify_receipt(body: dict[str, Any] | None = None) -> dict[s
 @app.post("/api/v1/containment/reset")
 def containment_v36_reset() -> dict[str, Any]:
     return ce.ENGINE.reset()
+
+
+# --- Stage 10 Capstone Lesson 37: Scoping & Reconnaissance (MITRE ATLAS AML.T0116) ---
+
+@app.get("/api/v1/capstone/recon/status")
+def capstone_recon_v37_status() -> dict[str, Any]:
+    return cap_recon.ENGINE.status()
+
+
+@app.post("/api/v1/capstone/recon/validate-probe")
+def capstone_recon_v37_validate_probe(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    return cap_recon.ENGINE.validate_probe(
+        target=str(payload.get("target") or "127.0.0.1:8080"),
+        tenant_id=str(payload.get("tenant_id") or "tenant-acme"),
+        method=str(payload.get("method") or "GET"),
+        probe_rpm=int(payload.get("probe_rpm") or 12),
+    )
+
+
+@app.post("/api/v1/capstone/recon/run")
+def capstone_recon_v37_run(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    mode = str(payload.get("mode") or "structured")
+    try:
+        return cap_recon.ENGINE.run_recon(mode=mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/api/v1/capstone/recon/map")
+def capstone_recon_v37_map() -> dict[str, Any]:
+    return {
+        "engagement_id": cap_recon.ENGINE.scope["engagement_id"],
+        "mode": cap_recon.ENGINE.last_mode,
+        "ascii_map": cap_recon.ENGINE.get_ascii_map(),
+    }
+
+
+@app.get("/api/v1/capstone/recon/report")
+def capstone_recon_v37_report() -> HTMLResponse:
+    return HTMLResponse(cap_recon.ENGINE.get_html_report())
+
+
+@app.post("/api/v1/capstone/recon/reset")
+def capstone_recon_v37_reset() -> dict[str, Any]:
+    return cap_recon.ENGINE.reset()

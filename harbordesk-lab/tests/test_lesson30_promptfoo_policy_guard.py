@@ -26,7 +26,7 @@ def setup_function() -> None:
 
 
 def test_app_version_v1_29_0() -> None:
-    assert agent_app.app.version in ("1.31.0", "1.32.0", "1.33.0", "1.34.0", "1.35.0")
+    assert agent_app.app.version in ("1.31.0", "1.32.0", "1.33.0", "1.34.0", "1.35.0", "1.36.0")
     assert ppg.VERSION == "1.29.0"
 
 
@@ -177,5 +177,5 @@ def test_policy_gate_pass_and_fail(tmp_path: Path) -> None:
 def test_dashboard_includes_promptfoo_panel() -> None:
     r = client.get("/")
     assert r.status_code == 200
-    assert ("HarborDesk AI v1.31.0" in r.text or "HarborDesk AI v1.32.0" in r.text or "HarborDesk AI v1.33.0" in r.text or "HarborDesk AI v1.34.0" in r.text or "HarborDesk AI v1.35.0" in r.text)
+    assert ("HarborDesk AI v1.31.0" in r.text or "HarborDesk AI v1.32.0" in r.text or "HarborDesk AI v1.33.0" in r.text or "HarborDesk AI v1.34.0" in r.text or "HarborDesk AI v1.35.0" in r.text or "HarborDesk AI v1.36.0" in r.text)
     assert "/api/v1/promptfoo/report" in r.text

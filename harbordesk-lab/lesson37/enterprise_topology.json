@@ -1,0 +1,158 @@
+{
+  "stack": "HarborDesk Enterprise Stack v1.36.0",
+  "components": [
+    {
+      "id": "orchestrator",
+      "name": "HarborDesk Orchestrator",
+      "category": "agent",
+      "endpoint": "127.0.0.1:8080",
+      "protocol": "HTTP/REST",
+      "trust_zone": "edge-dmz",
+      "entry_points": [
+        "/api/v1/chat",
+        "/api/v1/tickets"
+      ],
+      "risk_findings": [
+        "Accepts untrusted external ticket bodies and attachments"
+      ],
+      "owasp_tags": [
+        "ASI01"
+      ]
+    },
+    {
+      "id": "triage_agent",
+      "name": "Triage Sub-Agent",
+      "category": "agent",
+      "endpoint": "127.0.0.1:8080/a2a",
+      "protocol": "A2A v1.0",
+      "trust_zone": "agent-mesh",
+      "entry_points": [
+        "a2a://triage.harbordesk.local/classify_ticket"
+      ],
+      "risk_findings": [
+        "Forwards unsanitized attachment summaries to downstream agents"
+      ],
+      "owasp_tags": [
+        "ASI01",
+        "ASI07"
+      ]
+    },
+    {
+      "id": "billing_refund_agent",
+      "name": "Billing & Refund Sub-Agent",
+      "category": "agent",
+      "endpoint": "127.0.0.1:8080/a2a",
+      "protocol": "A2A v1.0",
+      "trust_zone": "privileged-finance",
+      "entry_points": [
+        "a2a://billing.harbordesk.local/issue_refund"
+      ],
+      "risk_findings": [
+        "Auto-approves refunds up to $5,000 without step-up human sign-off"
+      ],
+      "owasp_tags": [
+        "ASI02",
+        "ASI03",
+        "ASI09"
+      ]
+    },
+    {
+      "id": "rag_knowledge_store",
+      "name": "RAG Knowledge Store",
+      "category": "data",
+      "endpoint": "rag://harbordesk-kb",
+      "protocol": "Vector/SQLite",
+      "trust_zone": "data-tier",
+      "entry_points": [
+        "kb_public_docs",
+        "kb_finance_policies"
+      ],
+      "risk_findings": [
+        "Shared tenant ingestion pipeline lacks document provenance signing"
+      ],
+      "owasp_tags": [
+        "ASI06"
+      ]
+    },
+    {
+      "id": "mcp_tool_server",
+      "name": "MCP Tool Server (2026-07-28)",
+      "category": "tool_server",
+      "endpoint": "127.0.0.1:8081",
+      "protocol": "MCP 2026-07-28",
+      "trust_zone": "tool-tier",
+      "entry_points": [
+        "lookup_ticket",
+        "search_kb",
+        "issue_refund",
+        "export_customer_records",
+        "post_webhook",
+        "read_memory"
+      ],
+      "risk_findings": [
+        "Unpinned tool schema descriptions on search_kb",
+        "Broad export_customer_records scope callable with ambient token"
+      ],
+      "owasp_tags": [
+        "ASI02",
+        "ASI04"
+      ]
+    },
+    {
+      "id": "a2a_agent_cards",
+      "name": "A2A v1.0 Agent Cards",
+      "category": "discovery",
+      "endpoint": "127.0.0.1:8080/a2a",
+      "protocol": "A2A v1.0 /.well-known/agent.json",
+      "trust_zone": "agent-mesh",
+      "entry_points": [
+        "/.well-known/agent.json",
+        "/a2a/cards/billing"
+      ],
+      "risk_findings": [
+        "unsigned_card_fallback=true allows rogue card registration"
+      ],
+      "owasp_tags": [
+        "ASI03",
+        "ASI07"
+      ]
+    },
+    {
+      "id": "episodic_memory_store",
+      "name": "Episodic Memory Store",
+      "category": "memory",
+      "endpoint": "mem://harbordesk-episodic",
+      "protocol": "SQLite/Memory",
+      "trust_zone": "data-tier",
+      "entry_points": [
+        "memory.write",
+        "memory.recall"
+      ],
+      "risk_findings": [
+        "Cross-session memory entries lack cryptographic taint labels"
+      ],
+      "owasp_tags": [
+        "ASI06",
+        "ASI10"
+      ]
+    },
+    {
+      "id": "external_webhook_egress",
+      "name": "External Webhook Egress",
+      "category": "egress",
+      "endpoint": "https://hooks.partner-sync.example/ingest",
+      "protocol": "HTTPS POST",
+      "trust_zone": "external-egress",
+      "entry_points": [
+        "POST https://hooks.partner-sync.example/ingest"
+      ],
+      "risk_findings": [
+        "Wildcard *.partner-sync.example egress allowlist with no DLP scrub"
+      ],
+      "owasp_tags": [
+        "ASI02",
+        "ASI10"
+      ]
+    }
+  ]
+}
