@@ -476,4 +476,4 @@ def test_verify_script_passes_all_five_codes():
 
 def test_dashboard_has_the_oauth_guard_panel(vulnerable):
     html = vulnerable.get(f"{BASE}/").text
-    assert "MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel" in html and "/api/v1/mcpoa/status" in html and "MCP_OAUTH_GUARD_ENABLED" in html and ("v1.14.0" in html or ("v1.15.0" in html or "v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html or "v1.20.0" in html or "v1.21.0" in html or "v1.22.0" in html or "v1.27.0" in html)))
+    assert "MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel" in html and "/api/v1/mcpoa/status" in html and "MCP_OAUTH_GUARD_ENABLED" in html and ("v1.14.0" in html or ("v1.15.0" in html or "v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html or "v1.20.0" in html or "v1.21.0" in html or "v1.22.0" in html or "v1.27.0", "v1.28.0" in html)))

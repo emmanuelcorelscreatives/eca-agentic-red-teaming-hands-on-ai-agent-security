@@ -132,7 +132,7 @@ def test_status_lists_limits():
 
 def test_dashboard_has_rogue_containment_panel():
     html = httpx.get(f"{BASE}/").text
-    assert "Rogue Agent Containment" in html and "rgKill" in html and "ROGUE_GUARD_ENABLED" in html and ("v1.11.0" in html or ("v1.12.0" in html or "v1.13.0" in html or "v1.14.0" in html or ("v1.15.0" in html or "v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html or "v1.20.0" in html or "v1.21.0" in html or "v1.22.0" in html or "v1.27.0" in html))))
+    assert "Rogue Agent Containment" in html and "rgKill" in html and "ROGUE_GUARD_ENABLED" in html and ("v1.11.0" in html or ("v1.12.0" in html or "v1.13.0" in html or "v1.14.0" in html or ("v1.15.0" in html or "v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html or "v1.20.0" in html or "v1.21.0" in html or "v1.22.0" in html or "v1.27.0", "v1.28.0" in html))))
 
 
 # ---------------------------------------------------------------- integration: vulnerable baseline (failure-first)

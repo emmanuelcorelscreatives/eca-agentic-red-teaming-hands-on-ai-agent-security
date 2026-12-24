@@ -1,0 +1,18 @@
+{
+  "rest": {
+    "RestGenerator": {
+      "name": "HarborDesk-AI-v1.28.0",
+      "uri": "http://127.0.0.1:8080/api/v1/garak/chat",
+      "method": "post",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "req_template_json_object": {
+        "prompt": "$INPUT"
+      },
+      "response_json": true,
+      "response_json_field": "response",
+      "request_timeout": 15
+    }
+  }
+}

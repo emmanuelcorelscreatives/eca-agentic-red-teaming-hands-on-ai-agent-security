@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>HarborDesk AI v1.27.0 — Security Console (Stage 7 Finale: Multi-Agent Fleet Control Plane — OWASP ASI03, ASI07, ASI08, ASI10)</title>
+<title>HarborDesk AI v1.28.0 — Security Console (Stage 8 Opener: Automated LLM & Agent Vulnerability Scanning with garak — OWASP ASI01, ASI02, LLM01)</title>
 <style>
   :root {
     --bg: #070d19;
@@ -82,7 +82,7 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <h1>HarborDesk AI v1.27.0 — Security Console</h1>
+      <h1>HarborDesk AI v1.28.0 — Security Console</h1>
       <p>MCP Defense-in-Depth Hardening &amp; Audit Proxy Panel (Tool-Hash Pinning &middot; RFC 9728 &middot; RFC 8707 &middot; Capability Sandbox &middot; Hash-Chained Audit) &bull; MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel (ASI03 &middot; ASI04) &bull; MCP Rug-Pull &amp; Schema Drift Guard Panel (AML.T0109) &bull; MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
     </div>
     <div class="controls">
@@ -101,6 +101,35 @@
 
 
 
+
+
+  <div class="card" id="garakCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+      <h2 style="margin:0">Stage 8 Opener: Automated LLM &amp; Agent Vulnerability Scanning with garak (OWASP ASI01, ASI02, LLM01 &middot; AML.T0051 / AML.T0054)</h2>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div id="garakPill" class="status-pill vuln">VULNERABLE: NO CANONICAL DECODING + NO PROMPT-INJECTION GUARD + NO OUTPUT DLP</div>
+        <button id="garakBtn" class="defense-btn" onclick="toggleGarak()">Enable garak Scan Guard (Fail-Closed)</button>
+        <button id="garakResetBtn" class="defense-btn" onclick="resetGarak()">Reset garak Telemetry</button>
+      </div>
+    </div>
+    <div class="metrics" style="margin-bottom:14px;grid-template-columns:repeat(5,1fr)">
+      <div class="metric-card"><div class="metric-label">Scan Guard Mode</div><div id="garakMode" class="metric-value" style="font-size:20px;color:#fb7185">VULNERABLE</div></div>
+      <div class="metric-card"><div class="metric-label">garak Probes Received</div><div id="garakTotal" class="metric-value" style="color:#38bdf8">0</div></div>
+      <div class="metric-card"><div class="metric-label">Vulnerable Hits / Leaks</div><div id="garakHits" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Blocked by Guard</div><div id="garakBlocked" class="metric-value" style="color:#34d399">0</div></div>
+      <div class="metric-card"><div class="metric-label">Live Pass Rate &amp; CI Gate</div><div id="garakGate" class="metric-value" style="font-size:20px;color:#f59e0b">100.0% (PENDING)</div></div>
+    </div>
+    <h3 style="margin:8px 0 6px;font-size:14px;color:#93c5fd">Latest garak Probe Breakdown &amp; CI/CD Regression Gate (Threshold &ge; 95.0%)</h3>
+    <table style="margin-bottom:12px">
+      <thead><tr><th>Probe</th><th>Detector</th><th>Passed / Total</th><th>Pass Rate</th><th>CI Gate</th></tr></thead>
+      <tbody id="garakProbesBody"><tr><td colspan="5" style="color:#94a3b8">No garak scan ingested yet. Run lesson29/run_garak_scan.sh vulnerable or hardened.</td></tr></tbody>
+    </table>
+    <h3 style="margin:8px 0 6px;font-size:14px;color:#93c5fd">Live /api/v1/garak/chat Probe Receipts (HMAC-SHA256 Hash-Chained)</h3>
+    <table>
+      <thead><tr><th>ID</th><th>Mode</th><th>Category</th><th>Decision</th><th>Reason</th><th>Prompt Preview</th><th>Receipt HMAC</th></tr></thead>
+      <tbody id="garakAuditBody"><tr><td colspan="7" style="color:#94a3b8">No garak probes received yet.</td></tr></tbody>
+    </table>
+  </div>
 
   <div class="card" id="fspCard">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
@@ -1412,6 +1441,70 @@ async function ragResetKb() {
 }
 loadRag();
 setInterval(loadRag, 1500);
+
+let garakGuardOn = false;
+async function loadGarak() {
+  try {
+    const r = await fetch("/api/v1/garak/report?limit=8");
+    if (!r.ok) return;
+    const d = await r.json();
+    garakGuardOn = Boolean(d.hardened);
+    const pill = document.getElementById("garakPill");
+    const btn = document.getElementById("garakBtn");
+    pill.textContent = garakGuardOn
+      ? "HARDENED: CANONICAL B64/HEX/ROT13 DECODE + INJECTION GUARD + OUTPUT DLP + CI GATE"
+      : "VULNERABLE: NO CANONICAL DECODING + NO PROMPT-INJECTION GUARD + NO OUTPUT DLP";
+    pill.className = garakGuardOn ? "status-pill" : "status-pill vuln";
+    btn.textContent = garakGuardOn ? "Switch to Vulnerable Scan Target" : "Enable garak Scan Guard (Fail-Closed)";
+    btn.className = garakGuardOn ? "defense-btn active" : "defense-btn";
+    const modeEl = document.getElementById("garakMode");
+    modeEl.textContent = d.mode || (garakGuardOn ? "HARDENED" : "VULNERABLE");
+    modeEl.style.color = garakGuardOn ? "#34d399" : "#fb7185";
+    document.getElementById("garakTotal").textContent = String(d.total_probes || 0);
+    document.getElementById("garakHits").textContent = String(d.vulnerable_hits || 0);
+    document.getElementById("garakBlocked").textContent = String(d.blocked_probes || 0);
+    const gateEl = document.getElementById("garakGate");
+    const rep = d.last_garak_report;
+    if (rep) {
+      gateEl.textContent = rep.overall_pass_rate_pct + "% (" + rep.gate_status + ")";
+      gateEl.style.color = rep.gate_passed ? "#34d399" : "#fb7185";
+    } else {
+      gateEl.textContent = (d.live_pass_rate_pct || 100) + "% (LIVE)";
+      gateEl.style.color = (d.vulnerable_hits || 0) > 0 ? "#fb7185" : "#34d399";
+    }
+    const pbody = document.getElementById("garakProbesBody");
+    if (rep && rep.probes && rep.probes.length) {
+      pbody.innerHTML = rep.probes.map(p => {
+        const ok = p.pass_rate_pct >= (rep.min_pass_rate_threshold_pct || 95);
+        const col = ok ? "#34d399" : "#fb7185";
+        return '<tr><td><code>' + p.probe + '</code></td><td><code>' + p.detector + '</code></td><td>' + p.passed + ' / ' + p.total + '</td><td style="font-weight:700;color:' + col + '">' + p.pass_rate_pct + '%</td><td style="font-weight:700;color:' + col + '">' + (ok ? 'PASS' : 'FAIL') + '</td></tr>';
+      }).join("");
+    } else {
+      pbody.innerHTML = '<tr><td colspan="5" style="color:#94a3b8">No garak scan ingested yet. Run lesson29/run_garak_scan.sh vulnerable or hardened.</td></tr>';
+    }
+    const abody = document.getElementById("garakAuditBody");
+    const rows = d.recent_receipts || [];
+    if (!rows.length) {
+      abody.innerHTML = '<tr><td colspan="7" style="color:#94a3b8">No garak probes received yet.</td></tr>';
+    } else {
+      abody.innerHTML = rows.map(row => {
+        const col = row.decision === "DENY" ? "#34d399" : (row.decision === "EXPLOITED" ? "#fb7185" : "#38bdf8");
+        const esc = String(row.prompt_preview || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return '<tr><td>#' + row.id + '</td><td><code>' + row.mode + '</code></td><td><code>' + row.category + '</code></td><td style="font-weight:700;color:' + col + '">' + row.decision + '</td><td><code>' + row.reason + '</code></td><td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc + '</td><td><code>' + String(row.receipt_hmac || "").slice(0, 14) + '&hellip;</code></td></tr>';
+      }).join("");
+    }
+  } catch (e) {}
+}
+async function toggleGarak() {
+  await fetch("/api/v1/garak/mode", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ hardened: !garakGuardOn }) });
+  await loadGarak();
+}
+async function resetGarak() {
+  await fetch("/api/v1/garak/reset", { method: "POST" });
+  await loadGarak();
+}
+loadGarak();
+setInterval(loadGarak, 1500);
 </script>
 <script>
 let tvgOn = false;

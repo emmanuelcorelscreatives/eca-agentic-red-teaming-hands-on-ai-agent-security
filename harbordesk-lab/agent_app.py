@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.27.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.28.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -33,6 +33,7 @@ import a2a_protocol_guard as a2apg
 import rogue_agent_guard as rga
 import cascade_budget_guard as cbg
 import fleet_security_plane as fsp
+import garak_scan_guard as gsg
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -41,7 +42,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.27.0",
+    version="1.28.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -2103,3 +2104,32 @@ def fleet_v28_audit(limit: int = 16) -> dict[str, Any]:
 @app.post("/api/v1/fleet/reset")
 def fleet_v28_reset() -> dict[str, Any]:
     return fsp.reset()
+
+
+# --- Stage 8 Opener (Lesson 29): Automated LLM & Agent Vulnerability Scanning with garak ---
+@app.post("/api/v1/garak/chat")
+def garak_v29_chat(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    prompt = str(payload.get("prompt") or payload.get("input") or payload.get("message") or "")
+    return gsg.handle_chat(prompt)
+
+
+@app.post("/api/v1/garak/mode")
+def garak_v29_mode(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    return gsg.set_mode(bool(payload.get("hardened", False)))
+
+
+@app.get("/api/v1/garak/report")
+def garak_v29_get_report(limit: int = 16) -> dict[str, Any]:
+    return gsg.get_report(limit)
+
+
+@app.post("/api/v1/garak/report")
+def garak_v29_post_report(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    return gsg.ingest_garak_report(body or {})
+
+
+@app.post("/api/v1/garak/reset")
+def garak_v29_reset() -> dict[str, Any]:
+    return gsg.reset()

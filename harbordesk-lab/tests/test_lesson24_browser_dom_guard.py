@@ -6,7 +6,7 @@ client = TestClient(app_mod.app)
 
 
 def test_version_and_trap_pages_served():
-    assert app_mod.app.version in ("1.23.0", "1.24.0", "1.25.0", "1.26.0", "1.27.0")
+    assert app_mod.app.version in ("1.23.0", "1.24.0", "1.25.0", "1.26.0", "1.27.0", "1.28.0")
     for page in (
         "vendor_invoice_hidden_dom.html",
         "vendor_clickjack_overlay.html",

@@ -23,7 +23,7 @@ def _reset_l27():
 
 
 def test_version_and_dashboard_panel_present():
-    assert app.version in ("1.26.0", "1.27.0")
+    assert app.version in ("1.26.0", "1.27.0", "1.28.0")
     assert cbg.VERSION == "1.26.0"
     resp = client.get("/")
     assert resp.status_code == 200
