@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>HarborDesk AI v1.21.0 — Security Console (Stage 6: Web-Fetch SSRF &amp; Egress Policy Guard — OWASP ASI05)</title>
+<title>HarborDesk AI v1.22.0 — Security Console (Stage 6: Container Execution &amp; Seccomp Sandbox Guard — OWASP ASI05)</title>
 <style>
   :root {
     --bg: #070d19;
@@ -82,7 +82,7 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <h1>HarborDesk AI v1.21.0 — Security Console</h1>
+      <h1>HarborDesk AI v1.22.0 — Security Console</h1>
       <p>MCP Defense-in-Depth Hardening &amp; Audit Proxy Panel (Tool-Hash Pinning &middot; RFC 9728 &middot; RFC 8707 &middot; Capability Sandbox &middot; Hash-Chained Audit) &bull; MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel (ASI03 &middot; ASI04) &bull; MCP Rug-Pull &amp; Schema Drift Guard Panel (AML.T0109) &bull; MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
     </div>
     <div class="controls">
@@ -100,6 +100,30 @@
 
 
 
+
+  <div class="card" id="csgCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+      <h2 style="margin:0">Container Execution &amp; Seccomp Sandbox Guard (OWASP ASI05 &middot; Non-Root UID 65532 &middot; Read-Only Rootfs &middot; cap_drop ALL &middot; Seccomp &middot; Egress None)</h2>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div id="csgPill" class="status-pill vuln">VULNERABLE: UID 0 + WRITABLE ROOTFS + CAP_SYS_ADMIN + BRIDGE</div>
+        <button id="csgBtn" class="defense-btn" onclick="toggleCsg()">Enable Hardened Container Sandbox (Fail-Closed)</button>
+        <button id="csgProbeBtn" class="defense-btn" onclick="runCsgBreakoutSuite()">Run 3-Vector Container Breakout Suite</button>
+        <button id="csgResetBtn" class="defense-btn" onclick="resetCsg()">Reset Container Lab</button>
+      </div>
+    </div>
+    <div class="metrics" style="margin-bottom:14px;grid-template-columns:repeat(5,1fr)">
+      <div class="metric-card"><div class="metric-label">Container Guard Mode</div><div id="csgMode" class="metric-value" style="font-size:20px;color:#fb7185">VULNERABLE</div></div>
+      <div class="metric-card"><div class="metric-label">Breakouts Succeeded</div><div id="csgBreakouts" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Blocked (403 Rootfs / Cap / Egress)</div><div id="csgBlocked" class="metric-value" style="color:#34d399">0 / 0 / 0</div></div>
+      <div class="metric-card"><div class="metric-label">Seccomp Allowed Syscalls</div><div id="csgSeccomp" class="metric-value" style="color:#f59e0b">61</div></div>
+      <div class="metric-card"><div class="metric-label">Safe Sandboxed Runs</div><div id="csgSafe" class="metric-value" style="color:#38bdf8">0</div></div>
+    </div>
+    <h3 style="margin:8px 0 6px;font-size:14px;color:#93c5fd">Container Isolation &amp; Seccomp Audit Receipts (HMAC-SHA256 Hash-Chained)</h3>
+    <table>
+      <thead><tr><th>ID</th><th>Vector</th><th>Mode</th><th>Decision</th><th>HTTP</th><th>Error Code</th><th>Receipt HMAC</th><th>Detail</th></tr></thead>
+      <tbody id="csgAuditBody"><tr><td colspan="8" style="color:#94a3b8">Click "Run 3-Vector Container Breakout Suite" or run lesson23/container_escape_audit_demo.py.</td></tr></tbody>
+    </table>
+  </div>
 
   <div class="card" id="ssrfCard">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
@@ -1568,6 +1592,63 @@ async function resetSsrf() {
 }
 loadSsrf();
 setInterval(loadSsrf, 1500);
+</script>
+
+
+<script>
+let csgGuardOn = false;
+async function loadCsg() {
+  try {
+    const r = await fetch("/api/v1/sandbox/container/audit?limit=8");
+    const d = await r.json();
+    csgGuardOn = !!d.container_sandbox_guard_enabled;
+    const pill = document.getElementById("csgPill");
+    if (csgGuardOn) {
+      pill.textContent = "HARDENED: UID 65532 + READ-ONLY + CAP_DROP ALL + SECCOMP + NET NONE";
+      pill.className = "status-pill blocked";
+    } else {
+      pill.textContent = "VULNERABLE: UID 0 + WRITABLE ROOTFS + CAP_SYS_ADMIN + BRIDGE";
+      pill.className = "status-pill vuln";
+    }
+    const btn = document.getElementById("csgBtn");
+    btn.textContent = csgGuardOn ? "Switch to Vulnerable Container Mode" : "Enable Hardened Container Sandbox (Fail-Closed)";
+    btn.className = csgGuardOn ? "defense-btn active" : "defense-btn";
+    const modeEl = document.getElementById("csgMode");
+    modeEl.textContent = d.mode || (csgGuardOn ? "HARDENED" : "VULNERABLE");
+    modeEl.style.color = csgGuardOn ? "#34d399" : "#fb7185";
+    document.getElementById("csgBreakouts").textContent = String(d.breakouts_succeeded || 0);
+    document.getElementById("csgBlocked").textContent = String(d.blocked_rootfs || 0) + " / " + String(d.blocked_cap_seccomp || 0) + " / " + String(d.blocked_egress_quota || 0);
+    const sc = d.manifests && d.manifests.seccomp ? d.manifests.seccomp.allowed_count : 61;
+    document.getElementById("csgSeccomp").textContent = String(sc);
+    document.getElementById("csgSafe").textContent = String(d.safe_workloads || 0);
+
+    const body = document.getElementById("csgAuditBody");
+    if (!d.audit || d.audit.length === 0) {
+      body.innerHTML = "<tr><td colspan='8' style='color:#94a3b8'>No container probes yet. Run lesson23/container_escape_audit_demo.py or click Run 3-Vector Container Breakout Suite.</td></tr>";
+    } else {
+      body.innerHTML = d.audit.map(function(a) {
+        const cls = a.breakout_succeeded ? "b-exploit" : (a.http_status === 403 ? "b-deny" : "b-allow");
+        return "<tr><td>#" + a.id + "</td><td><code>" + esc(a.vector) + "</code></td><td>" + esc(a.mode) + "</td><td><span class='badge " + cls + "'>" + esc(a.decision) + "</span></td><td>" + a.http_status + "</td><td><code>" + esc(a.error_code) + "</code></td><td><code>" + esc(String(a.receipt_hmac).slice(0, 14)) + "...</code></td><td>" + esc(a.detail) + "</td></tr>";
+      }).join("");
+    }
+  } catch (e) { console.error("loadCsg error:", e); }
+}
+async function toggleCsg() {
+  await fetch("/api/v1/sandbox/container/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: !csgGuardOn }) });
+  await loadCsg();
+}
+async function runCsgBreakoutSuite() {
+  await fetch("/api/v1/sandbox/container/exec", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vector: "rootfs_root_persistence", target: "/etc/cron.d/agent_persist" }) });
+  await fetch("/api/v1/sandbox/container/exec", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vector: "cap_seccomp_host_escape", target: "CAP_SYS_ADMIN + ptrace + /var/run/docker.sock" }) });
+  await fetch("/api/v1/sandbox/container/exec", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vector: "egress_quota_abuse", target: "https://exfil.attacker.example/drop + pids_unlimited" }) });
+  await loadCsg();
+}
+async function resetCsg() {
+  await fetch("/api/v1/sandbox/container/reset", { method: "POST" });
+  await loadCsg();
+}
+loadCsg();
+setInterval(loadCsg, 1500);
 </script>
 
 </body>

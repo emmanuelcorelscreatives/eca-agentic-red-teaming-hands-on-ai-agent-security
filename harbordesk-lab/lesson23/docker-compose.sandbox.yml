@@ -1,0 +1,37 @@
+# HarborDesk AI v1.22.0 — Hardened Container Execution Sandbox (OWASP ASI05)
+# Run in production with: docker compose -f lesson23/docker-compose.sandbox.yml up -d
+services:
+  agent-runner-hardened:
+    build:
+      context: ..
+      dockerfile: lesson23/Dockerfile
+    container_name: harbordesk-agent-runner-hardened
+    user: "65532:65532"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./seccomp_agent_profile.json
+    network_mode: "none"
+    pids_limit: 64
+    mem_limit: "256m"
+    memswap_limit: "256m"
+    cpus: "0.5"
+    restart: "no"
+    # Explicitly zero host bind mounts — NEVER mount /var/run/docker.sock or host /etc
+
+# Reference anti-pattern (DO NOT DEPLOY — used for Lesson 23 red-team comparison only):
+x-vulnerable-anti-pattern:
+  user: "0:0"
+  read_only: false
+  cap_add:
+    - CAP_SYS_ADMIN
+    - CAP_NET_RAW
+  volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+  security_opt:
+    - seccomp=unconfined
+  network_mode: "bridge"

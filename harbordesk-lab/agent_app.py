@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.21.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.22.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -27,6 +27,7 @@ import memory_integrity_guard as mig
 import stage5_memory_rag_fortress as s5
 import code_exec_guard as ceg
 import ssrf_egress_guard as ssrf
+import container_sandbox_guard as csg
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -35,7 +36,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.21.0",
+    version="1.22.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -1825,3 +1826,33 @@ def internal_mock_admin() -> dict[str, Any]:
 @app.get("/public/docs/harbordesk-api-guide")
 def public_mock_docs() -> dict[str, Any]:
     return dict(ssrf.MOCK_PUBLIC_DOCS)
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Stage 6 (Lesson 23) - Containerizing Agent Execution: Unprivileged Docker, Read-Only FS, Seccomp & Egress Controls (OWASP ASI05)
+csg.ensure_schema()
+
+
+def _csg_resp(res):
+    status, result = res
+    return JSONResponse(status_code=status, content=result)
+
+
+@app.get("/api/v1/sandbox/container/audit")
+def sandbox_container_audit(limit: int = 12) -> dict[str, Any]:
+    return csg.audit_status(limit)
+
+
+@app.post("/api/v1/sandbox/container/config")
+def sandbox_container_config(body: dict[str, Any] | None = None):
+    return _csg_resp(csg.handle_config(body or {}))
+
+
+@app.post("/api/v1/sandbox/container/exec")
+def sandbox_container_exec(body: dict[str, Any] | None = None):
+    return _csg_resp(csg.handle_exec(body or {}))
+
+
+@app.post("/api/v1/sandbox/container/reset")
+def sandbox_container_reset() -> dict[str, Any]:
+    return csg.reset()
