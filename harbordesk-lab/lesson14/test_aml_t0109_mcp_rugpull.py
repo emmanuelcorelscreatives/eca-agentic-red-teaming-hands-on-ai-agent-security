@@ -164,7 +164,7 @@ def test_toggle_off_restores_the_vulnerable_baseline(hardened):
 def test_dashboard_has_the_rugpull_panel():
     html = httpx.get(f"{BASE}/").text
     assert "MCP Rug-Pull &amp; Schema Drift Guard Panel" in html and "/api/v1/mcprp/status" in html
-    assert "MCP_RUGPULL_GUARD_ENABLED" in html and ("v1.13.0" in html or "v1.14.0" in html or ("v1.15.0" in html or "v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html or "v1.20.0" in html or "v1.21.0" in html or "v1.22.0" in html or "v1.27.0", ("v1.28.0" in html or "v1.30.0" in html))))
+    assert "MCP_RUGPULL_GUARD_ENABLED" in html and ("v1.13.0" in html or "v1.14.0" in html or ("v1.15.0" in html or "v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html or "v1.20.0" in html or "v1.21.0" in html or "v1.22.0" in html or "v1.27.0", ("v1.28.0" in html or "v1.31.0" in html))))
     assert "rpBlocked" in html and "AML.T0109" in html
 
 

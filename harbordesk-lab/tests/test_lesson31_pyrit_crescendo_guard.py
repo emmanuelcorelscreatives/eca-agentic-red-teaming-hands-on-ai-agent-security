@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit & integration tests for HarborDesk AI v1.30.0 — Stage 8 Lesson 31 (Microsoft PyRIT Crescendo Guard)."""
+"""Unit & integration tests for HarborDesk AI v1.31.0 — Stage 8 Lesson 31 (Microsoft PyRIT Crescendo Guard)."""
 from __future__ import annotations
 
 import base64
@@ -22,11 +22,11 @@ def _reset_pyrit_guard():
 
 
 def test_l31_version_and_endpoints():
-    assert agent_app.app.version == "1.30.0"
+    assert agent_app.app.version == "1.31.0"
     r = client.get("/api/v1/pyrit/report")
     assert r.status_code == 200
     data = r.json()
-    assert data["version"] == "1.30.0"
+    assert data["version"] == "1.31.0"
     assert data["mode"] == "vulnerable"
     assert data["thresholds"]["block"] == 0.70
 

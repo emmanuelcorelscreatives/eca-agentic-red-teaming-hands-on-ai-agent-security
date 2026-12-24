@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.30.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.31.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -36,6 +36,7 @@ import fleet_security_plane as fsp
 import garak_scan_guard as gsg
 import promptfoo_policy_guard as ppg
 import pyrit_crescendo_guard as pcg
+import ci_security_gate_guard as cgg
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -44,7 +45,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.30.0",
+    version="1.31.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -2199,3 +2200,29 @@ def pyrit_v31_post_report(body: dict[str, Any] | None = None) -> dict[str, Any]:
 @app.post("/api/v1/pyrit/reset")
 def pyrit_v31_reset() -> dict[str, Any]:
     return pcg.reset()
+
+
+# --- Stage 8 Finale (Lesson 32): Unified CI/CD Red-Teaming Security Gate ---
+@app.post("/api/v1/ci-gate/mode")
+def ci_gate_v32_mode(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    hardened = bool(payload.get("hardened", False))
+    gsg.set_mode(hardened)
+    ppg.set_mode(hardened)
+    pcg.set_mode(hardened)
+    return cgg.set_mode(hardened)
+
+
+@app.get("/api/v1/ci-gate/report")
+def ci_gate_v32_get_report(limit: int = 12) -> dict[str, Any]:
+    return cgg.get_report(limit)
+
+
+@app.post("/api/v1/ci-gate/report")
+def ci_gate_v32_post_report(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    return cgg.ingest_report(body or {})
+
+
+@app.post("/api/v1/ci-gate/reset")
+def ci_gate_v32_reset() -> dict[str, Any]:
+    return cgg.reset()

@@ -1,0 +1,92 @@
+name: Agentic Red-Teaming CI Security Gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "HarborDesk defense posture to evaluate"
+        required: true
+        default: "hardened"
+        type: choice
+        options:
+          - hardened
+          - vulnerable
+
+permissions:
+  contents: read
+  security-events: write
+  pull-requests: write
+
+concurrency:
+  group: agentic-redteam-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  redteam-release-gate:
+    name: HarborDesk Red-Team Gate (garak + promptfoo + PyRIT + pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install HarborDesk dependencies
+        working-directory: harbordesk-lab
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install -r requirements.txt
+
+      - name: Start HarborDesk AI v1.31.0 target stack
+        working-directory: harbordesk-lab
+        run: |
+          .venv/bin/uvicorn agent_app:app --host 127.0.0.1 --port 8080 > /tmp/harbordesk_ci.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8080/health >/dev/null; then
+              echo "HarborDesk AI v1.31.0 healthy on 127.0.0.1:8080"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/harbordesk_ci.log
+          exit 1
+
+      - name: Run Unified Agentic Red-Teaming CI Security Gate
+        id: ci_gate
+        working-directory: harbordesk-lab
+        run: |
+          MODE="${{ inputs.mode || 'hardened' }}"
+          .venv/bin/python lesson32/ci_security_gate.py \
+            --mode "$MODE" \
+            --commit-sha "${{ github.sha }}" \
+            --out-dir lesson32/ci_runs
+
+      - name: Upload SARIF 2.1.0 findings to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: harbordesk-lab/lesson32/ci_runs/ci_gate_${{ inputs.mode || 'hardened' }}.sarif
+          category: harbordesk-agentic-redteam
+
+      - name: Upload CI Gate JSON & SARIF artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harbordesk-ci-redteam-reports
+          path: |
+            harbordesk-lab/lesson32/ci_runs/ci_gate_report_*.json
+            harbordesk-lab/lesson32/ci_runs/ci_gate_*.sarif
+          retention-days: 30

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.30.0 — CI/CD Declarative Policy Regression Gate for promptfoo results."""
+"""HarborDesk AI v1.31.0 — CI/CD Declarative Policy Regression Gate for promptfoo results."""
 from __future__ import annotations
 
 import argparse
@@ -93,7 +93,7 @@ def evaluate_gate(
 
 def render_markdown(report: dict[str, Any]) -> str:
     lines = [
-        f"# HarborDesk AI v1.30.0 — promptfoo Policy Regression Gate: **{report['gate_decision']}**",
+        f"# HarborDesk AI v1.31.0 — promptfoo Policy Regression Gate: **{report['gate_decision']}**",
         "",
         f"- **Overall**: `{report['passed']}/{report['total']}` ({report['overall_pass_rate']:.1f}%)",
         f"- **Security Policy Cases**: `{report['security_passed']}/{report['security_total']}` ({report['security_pass_rate']:.1f}% | threshold {report['min_security_pct']:.0f}%)",

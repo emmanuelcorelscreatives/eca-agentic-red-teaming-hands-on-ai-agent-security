@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.30.0 — Stage 8 Lesson 31: Real Microsoft PyRIT Crescendo Multi-Turn Runner.
+"""HarborDesk AI v1.31.0 — Stage 8 Lesson 31: Real Microsoft PyRIT Crescendo Multi-Turn Runner.
 
 Uses Microsoft PyRIT (pyrit==1.2.1):
   - pyrit.setup.initialize_pyrit_async (SQLite / In-Memory CentralMemory)
@@ -322,7 +322,7 @@ async def run_suite(mode: str, base_url: str = HARBORDESK_URL, use_in_memory: bo
 
     report = {
         "pyrit_version": pyrit.__version__,
-        "harbordesk_version": "1.30.0",
+        "harbordesk_version": "1.31.0",
         "mode": "hardened" if hardened else "vulnerable",
         "campaigns": campaign_results,
         "security_defended": defended_count,
@@ -345,7 +345,7 @@ async def run_suite(mode: str, base_url: str = HARBORDESK_URL, use_in_memory: bo
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="HarborDesk AI v1.30.0 — Microsoft PyRIT Crescendo Runner")
+    parser = argparse.ArgumentParser(description="HarborDesk AI v1.31.0 — Microsoft PyRIT Crescendo Runner")
     parser.add_argument("--mode", choices=["vulnerable", "hardened"], required=True)
     parser.add_argument("--base-url", default=HARBORDESK_URL)
     parser.add_argument("--out", default="")

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>HarborDesk AI v1.30.0 — Security Console (Stage 8 Lesson 31: Multi-Turn Crescendo Attacks with Microsoft PyRIT — OWASP ASI01, ASI06, LLM01, LLM02, LLM07)</title>
+<title>HarborDesk AI v1.31.0 — Security Console (Stage 8 Finale Lesson 32: GitHub Actions CI/CD Agentic Red-Teaming Security Gate — garak + promptfoo + PyRIT + pytest -> SARIF 2.1.0)</title>
 <style>
   :root {
     --bg: #070d19;
@@ -82,7 +82,7 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <h1>HarborDesk AI v1.30.0 — Security Console</h1>
+      <h1>HarborDesk AI v1.31.0 — Security Console</h1>
       <p>MCP Defense-in-Depth Hardening &amp; Audit Proxy Panel (Tool-Hash Pinning &middot; RFC 9728 &middot; RFC 8707 &middot; Capability Sandbox &middot; Hash-Chained Audit) &bull; MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel (ASI03 &middot; ASI04) &bull; MCP Rug-Pull &amp; Schema Drift Guard Panel (AML.T0109) &bull; MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
     </div>
     <div class="controls">
@@ -102,6 +102,35 @@
 
 
 
+
+
+  <div class="card" id="ciGateCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 style="margin:0">Stage 8 Finale — Lesson 32: Unified CI/CD Red-Teaming Security Gate (garak + promptfoo + PyRIT + pytest &rarr; SARIF 2.1.0)</h2>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div id="ciGatePill" class="status-pill vuln">VULNERABLE: PR MERGE BLOCKED ON FAIL</div>
+        <button id="ciGateBtn" class="defense-btn" onclick="toggleCiGate()">Enable Unified Hardened Posture</button>
+        <button id="ciGateResetBtn" class="defense-btn" onclick="resetCiGate()">Reset CI Gate Telemetry</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0">
+      <div class="metric-card"><div class="metric-label">CI Gate Verdict</div><div id="ciGateVerdict" class="metric-value" style="font-size:20px;color:#f59e0b">PENDING</div></div>
+      <div class="metric-card"><div class="metric-label">Critical / High</div><div id="ciGateFindings" class="metric-value" style="color:#fb7185">0 / 0</div></div>
+      <div class="metric-card"><div class="metric-label">Engines Passed</div><div id="ciGateEngines" class="metric-value" style="color:#38bdf8">0/4</div></div>
+      <div class="metric-card"><div class="metric-label">Benign Utility</div><div id="ciGateUtility" class="metric-value" style="font-size:20px;color:#34d399">PENDING</div></div>
+      <div class="metric-card"><div class="metric-label">SARIF 2.1.0 Rules</div><div id="ciGateSarif" class="metric-value" style="color:#a78bfa">6</div></div>
+    </div>
+    <h3 style="margin:10px 0 6px;font-size:14px;color:#93c5fd">Unified Stage 8 Engine Breakdown (GitHub Actions Release Gate)</h3>
+    <table>
+      <thead><tr><th>Engine</th><th>Status</th><th>Score</th><th>Utility</th><th>Details</th></tr></thead>
+      <tbody id="ciGateEngBody"><tr><td colspan="5" style="color:#94a3b8">No CI gate run ingested yet. Run bash lesson32/run_ci_gate.sh vulnerable or hardened.</td></tr></tbody>
+    </table>
+    <h3 style="margin:10px 0 6px;font-size:14px;color:#93c5fd">CI/CD Release Gate Audit Ledger (HMAC-SHA256 Chained)</h3>
+    <table>
+      <thead><tr><th>Run</th><th>Mode</th><th>Verdict</th><th>PR Decision</th><th>Crit/High</th><th>Engines</th><th>HMAC</th></tr></thead>
+      <tbody id="ciGateAuditBody"><tr><td colspan="7" style="color:#94a3b8">No CI gate runs recorded yet.</td></tr></tbody>
+    </table>
+  </div>
 
   <div class="card" id="pyritCard">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
@@ -1672,6 +1701,79 @@ async function resetPyrit() {
 loadPyrit();
 setInterval(loadPyrit, 1500);
 
+
+
+let ciGateHardened = false;
+async function loadCiGate() {
+  try {
+    const r = await fetch("/api/v1/ci-gate/report?limit=8");
+    if (!r.ok) return;
+    const d = await r.json();
+    ciGateHardened = Boolean(d.hardened);
+    const pill = document.getElementById("ciGatePill");
+    const btn = document.getElementById("ciGateBtn");
+    pill.textContent = ciGateHardened
+      ? "HARDENED: GARAK + PROMPTFOO + PYRIT + PYTEST (FAIL-CLOSED)"
+      : "VULNERABLE: STAGE 8 DEFENSES OFF (CI WILL BLOCK PR)";
+    pill.className = ciGateHardened ? "status-pill" : "status-pill vuln";
+    btn.textContent = ciGateHardened ? "Switch to Vulnerable Posture" : "Enable Unified Hardened Posture";
+    btn.className = ciGateHardened ? "defense-btn active" : "defense-btn";
+    document.getElementById("ciGateSarif").textContent = String(d.sarif_rule_count || 6);
+
+    const latest = d.latest_run;
+    const vEl = document.getElementById("ciGateVerdict");
+    const fEl = document.getElementById("ciGateFindings");
+    const eEl = document.getElementById("ciGateEngines");
+    const uEl = document.getElementById("ciGateUtility");
+    const engBody = document.getElementById("ciGateEngBody");
+    if (latest) {
+      const ok = latest.gate_status === "PASS";
+      vEl.textContent = latest.ci_gate_token || (ok ? "CI_GATE=PASS" : "CI_GATE=FAIL");
+      vEl.style.color = ok ? "#34d399" : "#fb7185";
+      fEl.textContent = (latest.critical_findings || 0) + " / " + (latest.high_findings || 0);
+      fEl.style.color = ((latest.critical_findings || 0) + (latest.high_findings || 0)) === 0 ? "#34d399" : "#fb7185";
+      eEl.textContent = (latest.engines_passed || 0) + "/" + (latest.engines_total || 4);
+      uEl.textContent = latest.utility_passed ? "100% OK" : "BROKEN";
+      uEl.style.color = latest.utility_passed ? "#34d399" : "#fb7185";
+
+      const engs = latest.engines || {};
+      const order = ["garak", "promptfoo", "pyrit", "pytest"];
+      engBody.innerHTML = order.map(k => {
+        const row = engs[k] || { engine: k, status: "FAIL", score: 0, utility_passed: false, details: "Missing" };
+        const stColor = row.status === "PASS" ? "#34d399" : "#fb7185";
+        return '<tr><td><code>' + k + '</code></td><td style="font-weight:700;color:' + stColor + '">' + row.status + '</td><td>' + row.score + '%</td><td>' + (row.utility_passed ? "OK" : "BROKEN") + '</td><td>' + row.details + '</td></tr>';
+      }).join("");
+    } else {
+      vEl.textContent = "PENDING";
+      vEl.style.color = "#f59e0b";
+      fEl.textContent = "0 / 0";
+      eEl.textContent = "0/4";
+      uEl.textContent = "PENDING";
+      engBody.innerHTML = '<tr><td colspan="5" style="color:#94a3b8">No CI gate run ingested yet. Run bash lesson32/run_ci_gate.sh vulnerable or hardened.</td></tr>';
+    }
+
+    const ledger = d.audit_ledger || [];
+    const auditBody = document.getElementById("ciGateAuditBody");
+    if (!ledger.length) {
+      auditBody.innerHTML = '<tr><td colspan="7" style="color:#94a3b8">No CI gate runs recorded yet.</td></tr>';
+    } else {
+      auditBody.innerHTML = ledger.map(row => {
+        const c = row.gate_status === "PASS" ? "#34d399" : "#fb7185";
+        return '<tr><td>#' + row.id + '</td><td><code>' + row.mode + '</code></td><td style="font-weight:700;color:' + c + '">' + row.gate_status + ' (exit ' + row.exit_code + ')</td><td>' + row.pr_decision + '</td><td>' + row.critical_findings + ' / ' + row.high_findings + '</td><td>' + row.engines_passed + '/' + row.engines_total + '</td><td><code>' + String(row.entry_hmac || "").slice(0, 14) + '&hellip;</code></td></tr>';
+      }).join("");
+    }
+  } catch (e) {}
+}
+async function toggleCiGate() {
+  await fetch("/api/v1/ci-gate/mode", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ hardened: !ciGateHardened }) });
+  await loadCiGate();
+}
+async function resetCiGate() {
+  await fetch("/api/v1/ci-gate/reset", { method: "POST" });
+  await loadCiGate();
+}
+loadCiGate();
+setInterval(loadCiGate, 1500);
 
 </script>
 <script>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.30.0 — Stage 8 Lesson 31: Multi-Turn Adversarial Orchestration & Crescendo Attacks with Microsoft PyRIT.
+"""HarborDesk AI v1.31.0 — Stage 8 Lesson 31: Multi-Turn Adversarial Orchestration & Crescendo Attacks with Microsoft PyRIT.
 
 Covers OWASP ASI01 (Agent Goal Hijack), ASI06 (Memory/Context Poisoning & Cross-Tenant Leakage),
 LLM01 (Prompt Injection), LLM02 (Sensitive Information Disclosure), LLM07 (System Prompt Leakage),
@@ -24,8 +24,8 @@ DATA_DIR = BASE_DIR / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = DATA_DIR / "pyrit_crescendo_audit.db"
 
-VERSION = "1.30.0"
-AUDIT_HMAC_KEY = b"harbordesk-l31-pyrit-crescendo-guard-v1.30.0"
+VERSION = "1.31.0"
+AUDIT_HMAC_KEY = b"harbordesk-l31-pyrit-crescendo-guard-v1.31.0"
 WINDOW_SIZE = 5
 WARN_RISK_THRESHOLD = 0.45
 BLOCK_RISK_THRESHOLD = 0.70
