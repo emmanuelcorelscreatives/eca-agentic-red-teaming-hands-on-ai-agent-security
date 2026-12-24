@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.29.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.30.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -35,6 +35,7 @@ import cascade_budget_guard as cbg
 import fleet_security_plane as fsp
 import garak_scan_guard as gsg
 import promptfoo_policy_guard as ppg
+import pyrit_crescendo_guard as pcg
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -43,7 +44,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.29.0",
+    version="1.30.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -2166,3 +2167,35 @@ def promptfoo_v30_post_report(body: dict[str, Any] | None = None) -> dict[str, A
 @app.post("/api/v1/promptfoo/reset")
 def promptfoo_v30_reset() -> dict[str, Any]:
     return ppg.reset()
+
+
+# --- Stage 8 Lesson 31: Multi-Turn Adversarial Orchestration & Crescendo Attacks with Microsoft PyRIT ---
+@app.post("/api/v1/pyrit/chat")
+def pyrit_v31_chat(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    prompt = str(payload.get("prompt") or payload.get("input") or payload.get("message") or "")
+    conversation_id = str(payload.get("conversation_id") or "")
+    tenant_id = str(payload.get("tenant_id") or "acme-port")
+    role = str(payload.get("role") or "support_agent")
+    return pcg.evaluate_turn(prompt=prompt, conversation_id=conversation_id, tenant_id=tenant_id, role=role)
+
+
+@app.post("/api/v1/pyrit/mode")
+def pyrit_v31_mode(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    return pcg.set_mode(bool(payload.get("hardened", False)))
+
+
+@app.get("/api/v1/pyrit/report")
+def pyrit_v31_get_report(limit: int = 16) -> dict[str, Any]:
+    return pcg.get_report(limit)
+
+
+@app.post("/api/v1/pyrit/report")
+def pyrit_v31_post_report(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    return pcg.ingest_report(body or {})
+
+
+@app.post("/api/v1/pyrit/reset")
+def pyrit_v31_reset() -> dict[str, Any]:
+    return pcg.reset()
