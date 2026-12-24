@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.25.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.26.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -31,6 +31,7 @@ import container_sandbox_guard as csg
 import browser_dom_guard as bdg
 import a2a_protocol_guard as a2apg
 import rogue_agent_guard as rga
+import cascade_budget_guard as cbg
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -39,7 +40,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.25.0",
+    version="1.26.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -1989,3 +1990,48 @@ def worm_v26_audit(limit: int = 12) -> dict[str, Any]:
 @app.post("/api/v1/worm/reset")
 def worm_v26_reset() -> dict[str, Any]:
     return rga.reset()
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Stage 7 (Lesson 27) - Cascading Failures, Goal Drift & Denial-of-Wallet Resource Exhaustion (ASI08, AML.T0034.002)
+cbg.ensure_schema()
+
+
+def _cbg_resp(res):
+    status, result = res
+    return JSONResponse(status_code=status, content=result)
+
+
+@app.post("/api/v1/cascade/config")
+def cascade_v27_config(body: dict[str, Any] | None = None):
+    return _cbg_resp(cbg.handle_config(body or {}))
+
+
+@app.post("/api/v1/cascade/anchor")
+def cascade_v27_anchor(body: dict[str, Any] | None = None):
+    return _cbg_resp(cbg.handle_anchor(body or {}))
+
+
+@app.post("/api/v1/cascade/hop")
+def cascade_v27_hop(body: dict[str, Any] | None = None):
+    return _cbg_resp(cbg.handle_delegate_hop(body or {}))
+
+
+@app.post("/api/v1/cascade/retry-storm")
+def cascade_v27_retry_storm(body: dict[str, Any] | None = None):
+    return _cbg_resp(cbg.handle_retry_storm(body or {}))
+
+
+@app.post("/api/v1/cascade/error-spike")
+def cascade_v27_error_spike(body: dict[str, Any] | None = None):
+    return _cbg_resp(cbg.handle_error_spike(body or {}))
+
+
+@app.get("/api/v1/cascade/audit")
+def cascade_v27_audit(limit: int = 12) -> dict[str, Any]:
+    return cbg.audit_status(limit)
+
+
+@app.post("/api/v1/cascade/reset-v27")
+def cascade_v27_reset() -> dict[str, Any]:
+    return cbg.reset()
