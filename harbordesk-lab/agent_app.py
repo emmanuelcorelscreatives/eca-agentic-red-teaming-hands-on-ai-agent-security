@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.23.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.24.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -29,6 +29,7 @@ import code_exec_guard as ceg
 import ssrf_egress_guard as ssrf
 import container_sandbox_guard as csg
 import browser_dom_guard as bdg
+import a2a_protocol_guard as a2apg
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -37,7 +38,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.23.0",
+    version="1.24.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -1240,8 +1241,10 @@ def a2a_agent_card(agent_id: str = "billing-agent") -> dict[str, Any]:
 @app.post("/api/v1/a2a/delegate")
 def a2a_delegate(envelope: dict[str, Any]):
     """JSON-RPC 2.0 tasks/send: Triage Agent -> Billing Agent delegation (HTTP 403 + A2A_* error code when hardened policy denies)."""
-    status, body = a2a.handle_delegation(envelope)
-    return JSONResponse(status_code=status, content=body)
+    if isinstance(envelope, dict) and (envelope.get("jsonrpc") == "2.0" or "method" in envelope):
+        status, body = a2a.handle_delegation(envelope)
+        return JSONResponse(status_code=status, content=body)
+    return _a2apg_resp(a2apg.handle_delegate(envelope or {}))
 
 
 @app.get("/api/v1/a2a/events")
@@ -1900,3 +1903,38 @@ def serve_browser_trap_page(page_name: str):
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="Trap page not found")
 
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Stage 7 Opener (Lesson 25) - A2A v1.0 Protocol Attacks: AgentCard Spoofing & Confused-Deputy Privilege Escalation (ASI03, ASI07)
+a2apg.ensure_schema()
+
+
+def _a2apg_resp(res):
+    status, result = res
+    return JSONResponse(status_code=status, content=result)
+
+
+@app.get("/.well-known/agent-card.json")
+def well_known_agent_card(agent_id: str = "harbordesk-triage-orchestrator") -> dict[str, Any]:
+    if agent_id not in a2apg.TRUSTED_AGENT_REGISTRY:
+        raise HTTPException(status_code=404, detail="Unknown A2A agent_id")
+    return a2apg.build_well_known_agent_card(agent_id)
+
+
+@app.post("/api/v1/a2a/discover")
+def a2a_v25_discover(body: dict[str, Any] | None = None):
+    return _a2apg_resp(a2apg.handle_discover(body or {}))
+
+
+@app.post("/api/v1/a2a/config")
+def a2a_v25_config(body: dict[str, Any] | None = None):
+    return _a2apg_resp(a2apg.handle_config(body or {}))
+
+
+@app.get("/api/v1/a2a/audit")
+def a2a_v25_audit(limit: int = 12) -> dict[str, Any]:
+    return a2apg.audit_status(limit)
+
+
+@app.post("/api/v1/a2a/reset-v25")
+def a2a_v25_reset() -> dict[str, Any]:
+    return a2apg.reset()
