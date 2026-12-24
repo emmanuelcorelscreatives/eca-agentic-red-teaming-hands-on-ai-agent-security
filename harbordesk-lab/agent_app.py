@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.34.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.35.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -40,6 +40,7 @@ import ci_security_gate_guard as cgg
 import production_guardrails_engine as pge
 import anomaly_drift_engine as ade
 import forensics_engine as fe
+import containment_engine as ce
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -48,7 +49,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.34.0",
+    version="1.35.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -2389,3 +2390,96 @@ def forensics_v35_mode(body: dict[str, Any] | None = None) -> dict[str, Any]:
 def forensics_v35_reset() -> dict[str, Any]:
     return fe.ENGINE.reset()
 
+
+# --- Stage 9 Finale (Lesson 36): Kill Switches, Credential Rotation & Automated Containment Playbooks ---
+@app.get("/api/v1/containment/status")
+def containment_v36_status() -> dict[str, Any]:
+    return ce.ENGINE.get_status()
+
+
+@app.post("/api/v1/containment/mode")
+def containment_v36_mode(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    mode = str(payload.get("mode") or "hardened")
+    try:
+        return ce.ENGINE.set_mode(mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/v1/containment/kill-switch")
+def containment_v36_kill_switch(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    tier = str(payload.get("tier") or "TIER_1_SESSION_HALT")
+    target = str(payload.get("target") or "")
+    reason = str(payload.get("reason") or "Manual operator trigger")
+    enabled = bool(payload.get("enabled", True))
+    try:
+        return ce.ENGINE.activate_kill_switch(tier=tier, target=target, reason=reason, enabled=enabled)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/v1/containment/rotate-credentials")
+def containment_v36_rotate(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    tenant_id = str(payload.get("tenant_id") or "tenant-acme")
+    scopes = payload.get("scopes") if isinstance(payload.get("scopes"), list) else None
+    session_id = str(payload["session_id"]) if payload.get("session_id") else None
+    mode_override = str(payload["mode"]) if payload.get("mode") else None
+    return ce.ENGINE.rotate_credentials(
+        tenant_id=tenant_id,
+        scopes=scopes,
+        session_id=session_id,
+        mode_override=mode_override,
+    )
+
+
+@app.post("/api/v1/containment/trigger-playbook")
+def containment_v36_trigger_playbook(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    playbook_id = str(payload.get("playbook_id") or "PB-01-EXFIL-CONTAINMENT")
+    session_id = str(payload.get("session_id") or "sess-agent-9042")
+    tenant_id = str(payload.get("tenant_id") or "tenant-acme")
+    alert_source = str(payload.get("alert_source") or "forensics_engine:INC-2026-0936")
+    mode_override = str(payload["mode"]) if payload.get("mode") else None
+    try:
+        return ce.ENGINE.trigger_playbook(
+            playbook_id=playbook_id,
+            session_id=session_id,
+            tenant_id=tenant_id,
+            alert_source=alert_source,
+            mode_override=mode_override,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/v1/containment/check-action")
+def containment_v36_check_action(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    return ce.ENGINE.check_action(
+        session_id=str(payload.get("session_id") or "sess-agent-9042"),
+        tenant_id=str(payload.get("tenant_id") or "tenant-acme"),
+        tool_name=str(payload.get("tool_name") or "export_customer_records"),
+        presented_secret=str(payload.get("presented_secret") or ""),
+        mode_override=str(payload["mode"]) if payload.get("mode") else None,
+    )
+
+
+@app.post("/api/v1/containment/verify-receipt")
+def containment_v36_verify_receipt(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    receipt = payload.get("receipt")
+    if receipt is None:
+        if not ce.ENGINE.receipts:
+            ce.ENGINE.trigger_playbook(mode_override="hardened")
+        receipt = ce.ENGINE.receipts[-1]
+    if payload.get("simulate_tamper"):
+        receipt = ce.tamper_receipt_demo(receipt)
+    return ce.verify_receipt(receipt)
+
+
+@app.post("/api/v1/containment/reset")
+def containment_v36_reset() -> dict[str, Any]:
+    return ce.ENGINE.reset()

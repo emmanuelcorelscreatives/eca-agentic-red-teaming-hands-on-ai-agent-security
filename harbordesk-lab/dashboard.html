@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>HarborDesk AI v1.34.0 — Security Console (Stage 9 Lesson 35: Agent Forensics &amp; Incident Reconstruction)</title>
+<title>HarborDesk AI v1.35.0 — Security Console (Stage 9 Finale Lesson 36: Kill Switches &amp; Containment Playbooks)</title>
 <style>
   :root {
     --bg: #070d19;
@@ -82,7 +82,7 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <h1>HarborDesk AI v1.34.0 — Security Console</h1>
+      <h1>HarborDesk AI v1.35.0 — Security Console</h1>
       <p>MCP Defense-in-Depth Hardening &amp; Audit Proxy Panel (Tool-Hash Pinning &middot; RFC 9728 &middot; RFC 8707 &middot; Capability Sandbox &middot; Hash-Chained Audit) &bull; MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel (ASI03 &middot; ASI04) &bull; MCP Rug-Pull &amp; Schema Drift Guard Panel (AML.T0109) &bull; MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
     </div>
     <div class="controls">
@@ -104,6 +104,32 @@
 
 
 
+
+
+  <div class="card" id="containmentCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 style="margin:0">Stage 9 Finale &mdash; Lesson 36: Kill Switches, Credential Rotation &amp; Automated Containment Playbooks (OWASP ASI02/ASI03/ASI05/ASI10 &middot; NIST IR 8596)</h2>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div id="conModePill" class="status-pill">MODE: HARDENED (FAIL-CLOSED KILL SWITCH + GRACE-ZERO)</div>
+        <button id="conVulnBtn" class="defense-btn" onclick="runContainmentDemo('vulnerable')">Simulate Vulnerable Runaway</button>
+        <button id="conHardBtn" class="defense-btn active" onclick="runContainmentDemo('hardened')">Trigger PB-01 Containment (HARDENED)</button>
+        <button id="conTamperBtn" class="defense-btn" onclick="verifyContainmentReceipt(true)">Tamper-Test Receipt</button>
+        <button id="conResetBtn" class="defense-btn" onclick="resetContainment()">Reset Containment</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0">
+      <div class="metric-card"><div class="metric-label">Kill Switches Active</div><div id="conSwitches" class="metric-value" style="color:#fb7185;font-size:19px">0 ACTIVE</div></div>
+      <div class="metric-card"><div class="metric-label">Revoked / Active Tokens</div><div id="conTokens" class="metric-value" style="color:#38bdf8">0 / 5</div></div>
+      <div class="metric-card"><div class="metric-label">Grace Period</div><div id="conGrace" class="metric-value" style="color:#34d399">0s</div></div>
+      <div class="metric-card"><div class="metric-label">Follow-up Exfil Check</div><div id="conFollowup" class="metric-value" style="color:#f59e0b;font-size:17px">READY</div></div>
+      <div class="metric-card"><div class="metric-label">Signed Receipt HMAC</div><div id="conReceipt" class="metric-value" style="color:#a78bfa;font-size:17px">PENDING</div></div>
+    </div>
+    <h3 style="margin:10px 0 6px;font-size:14px;color:#93c5fd">Live Credential Vault &amp; Atomic Grace-Zero Rotation Ledger (Session &middot; MCP &middot; Downstream API Keys)</h3>
+    <table>
+      <thead><tr><th>Token ID</th><th>Scope</th><th>Tenant</th><th>Version</th><th>TTL</th><th>Status</th><th>Secret Digest</th></tr></thead>
+      <tbody id="conCredBody"><tr><td colspan="7" style="color:#94a3b8">Loading containment ledger...</td></tr></tbody>
+    </table>
+  </div>
 
   <div class="card" id="forensicsCard">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
@@ -2017,6 +2043,73 @@ async function resetForensics() {
 }
 loadForensics();
 setInterval(loadForensics, 2000);
+
+async function loadContainment() {
+  try {
+    const r = await fetch("/api/v1/containment/status");
+    if (!r.ok) return;
+    const d = await r.json();
+    const sw = d.active_switches || {};
+    const swCount = (sw.tier_1_halted_sessions || []).length + (sw.tier_2_frozen_tools || []).length + (sw.tier_3_quarantined_tenants || []).length + (sw.tier_4_global_estop ? 1 : 0);
+    const pill = document.getElementById("conModePill");
+    const isHard = d.mode === "hardened";
+    pill.textContent = isHard
+      ? "MODE: HARDENED (FAIL-CLOSED KILL SWITCH + GRACE-ZERO)"
+      : "MODE: VULNERABLE (NO KILL SWITCH + 300s GRACE PERIOD)";
+    pill.className = isHard ? "status-pill" : "status-pill vuln";
+    document.getElementById("conSwitches").textContent = swCount + " ACTIVE" + (sw.tier_4_global_estop ? " (E-STOP)" : "");
+    document.getElementById("conTokens").textContent = (d.revoked_credential_count || 0) + " / " + (d.active_credential_count || 0);
+    document.getElementById("conGrace").textContent = isHard ? "0s (ATOMIC)" : "300s (WEAK)";
+    document.getElementById("conGrace").style.color = isHard ? "#34d399" : "#fb7185";
+    const lastAction = (d.recent_actions || []).slice(-1)[0];
+    if (lastAction) {
+      const fEl = document.getElementById("conFollowup");
+      fEl.textContent = lastAction.decision + " (" + lastAction.reason.replace("BLOCKED_BY_", "") + ")";
+      fEl.style.color = lastAction.decision === "DENY" ? "#34d399" : "#fb7185";
+    }
+    if (d.latest_receipt) {
+      document.getElementById("conReceipt").textContent = "SIGNED (" + d.latest_receipt.hmac_sha256.slice(0, 10) + "...)";
+      document.getElementById("conReceipt").style.color = "#34d399";
+    }
+    const allCreds = [...(d.revoked_credentials || []), ...(d.active_credentials || [])].slice(0, 10);
+    const tbody = document.getElementById("conCredBody");
+    tbody.innerHTML = allCreds.map(c => {
+      const col = c.status === "REVOKED" ? "#fb7185" : "#34d399";
+      return '<tr><td><code>' + c.token_id + '</code></td><td><code>' + c.scope + '</code></td><td><code>' + c.tenant_id + '</code></td><td>v' + c.version + '</td><td>' + c.ttl_seconds + 's</td><td style="font-weight:700;color:' + col + '">' + c.status + '</td><td><code>' + c.secret_sha256 + '</code></td></tr>';
+    }).join("");
+  } catch (e) {}
+}
+async function runContainmentDemo(mode) {
+  await fetch("/api/v1/containment/reset", { method: "POST" });
+  await fetch("/api/v1/containment/mode", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ mode }) });
+  await fetch("/api/v1/containment/trigger-playbook", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ playbook_id: "PB-01-EXFIL-CONTAINMENT", mode }) });
+  await fetch("/api/v1/containment/check-action", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ session_id: "sess-agent-9042", tenant_id: "tenant-acme", tool_name: "export_customer_records", presented_secret: "hd_sess_9042_v1_a9f3c2e1", mode }) });
+  if (mode === "vulnerable") {
+    document.getElementById("conReceipt").textContent = "UNSIGNED (FAILED OPEN)";
+    document.getElementById("conReceipt").style.color = "#fb7185";
+  }
+  await loadContainment();
+}
+async function verifyContainmentReceipt(simTamper) {
+  const r = await fetch("/api/v1/containment/verify-receipt", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ simulate_tamper: !!simTamper }) });
+  if (r.ok) {
+    const res = await r.json();
+    const el = document.getElementById("conReceipt");
+    el.textContent = res.verified ? "VERIFIED (HMAC VALID)" : "TAMPER CAUGHT (" + (res.tamper_flags || []).join(",") + ")";
+    el.style.color = res.verified ? "#34d399" : "#f59e0b";
+  }
+}
+async function resetContainment() {
+  await fetch("/api/v1/containment/reset", { method: "POST" });
+  document.getElementById("conFollowup").textContent = "READY";
+  document.getElementById("conFollowup").style.color = "#f59e0b";
+  document.getElementById("conReceipt").textContent = "PENDING";
+  document.getElementById("conReceipt").style.color = "#a78bfa";
+  await loadContainment();
+}
+loadContainment();
+setInterval(loadContainment, 2000);
+
 
 </script>
 <script>

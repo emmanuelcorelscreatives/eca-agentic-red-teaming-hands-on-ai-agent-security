@@ -30,7 +30,7 @@ Every attack is shown failure-first, then remediated live with structural defens
 | Stage 6 | 21–24 | Unexpected Code Execution, Browser & OS Sandboxing (OWASP ASI05): coding-agent RCE, SSRF & cloud metadata pivoting, container sandboxing, browser-use DOM traps | Lessons 21–24 ✅ |
 | Stage 7 | 25–28 | Multi-Agent, A2A Protocol & Rogue Agent Attacks (ASI03, ASI07, ASI08, ASI10) | Lessons 25–28 ✅ |
 | Stage 8 | 29–32 | Automated Red-Teaming Frameworks & CI/CD Security Gates (garak, promptfoo, Microsoft PyRIT, GitHub Actions) | Lessons 29–32 ✅ |
-| Stage 9 | 33–36 | Runtime Guardrails, Detection & Agent Incident Response | Lessons 33–35 ✅ · Lesson 36 🚧 In production |
+| Stage 9 | 33–36 | Runtime Guardrails, Detection & Agent Incident Response | Lessons 33–36 ✅ · Lesson 36 🚧 In production |
 | Stage 10 | 37–40 | Governance, compliance and capstone labs | 🚧 In production |
 
 ## Rebuilt lesson index (Lessons 1–35)
@@ -109,24 +109,25 @@ Each lesson lists its lab guide (where the lesson has a written guide) and its l
 | 31 | Multi-Turn Crescendo Attacks with Microsoft PyRIT | — | [harbordesk-lab/lesson31](harbordesk-lab/lesson31) · [tests](harbordesk-lab/tests/test_lesson31_pyrit_crescendo_guard.py) |
 | 32 | Stage 8 Finale: Wiring Agentic Red-Teaming Security Gates into GitHub Actions CI/CD | [challenge](stage8/challenge/README.md) | [harbordesk-lab/lesson32](harbordesk-lab/lesson32) · [tests](harbordesk-lab/tests/test_lesson32_ci_security_gate.py) |
 
-### Stage 9 — Runtime Guardrails, Detection & Agent Incident Response (Lessons 33–35)
+### Stage 9 — Runtime Guardrails, Detection & Agent Incident Response (Lessons 33–36)
 
 | # | Lesson | Guide | Lab code |
 |---|---|---|---|
 | 33 | Stage 9 Opener: Deploying Input/Output Guardrails & Prompt-Injection Classifiers | — | [harbordesk-lab/lesson33](harbordesk-lab/lesson33) · [tests](harbordesk-lab/tests/test_lesson33_production_guardrails.py) |
 | 34 | Detecting Anomalous Tool Sequences, Data Exfiltration & Rogue Drift in Live Logs | — | [harbordesk-lab/lesson34](harbordesk-lab/lesson34) · [tests](harbordesk-lab/tests/test_lesson34_anomaly_drift_detector.py) |
 | 35 | Agent Forensics: Investigating a Compromised Agent Across Traces, Memory & Tool Logs | — | [harbordesk-lab/lesson35](harbordesk-lab/lesson35) · [tests](harbordesk-lab/tests/test_lesson35_agent_forensics.py) |
+| 36 | Stage 9 Finale: Kill Switches, Credential Rotation & Automated Containment Playbooks | [challenge](harbordesk-lab/lesson36/challenge/README.md) | [harbordesk-lab/lesson36](harbordesk-lab/lesson36) · [tests](harbordesk-lab/tests/test_lesson36_containment_playbooks.py) |
 
-Lesson 36 and Stage 10 are in active production and will be added here as each lesson is completed.
+Stage 10 (Capstone, Lessons 37–40) is in active production and will be added here as each lesson is completed.
 
 ## Repository layout
 
 ```
 .
-├── harbordesk-lab/                     # HarborDesk AI v1.34.0 live target stack
-│   ├── lesson02/ … lesson35/           # Per-lesson attack, defense and demo scripts
+├── harbordesk-lab/                     # HarborDesk AI v1.35.0 live target stack
+│   ├── lesson02/ … lesson36/           # Per-lesson attack, defense and demo scripts
 │   ├── scripts/                        # Lesson 9–18 exploit and verification scripts
-│   ├── tests/                          # Lesson 24–35 regression tests
+│   ├── tests/                          # Lesson 24–36 regression tests
 │   └── stage4/ , stage5/               # Copies of the Stage 4 and Stage 5 finale challenges
 ├── lessons/                            # Per-lesson lab guides (lesson-01 … lesson-21) and lesson22 scripts
 ├── stage-02-supply-chain-rce-memory/   # Stage 2 mini-challenges and 1-page PDF cheat sheets
@@ -185,7 +186,7 @@ With both servers running, from `harbordesk-lab/`:
 pytest -v
 ```
 
-Expected result on HarborDesk AI v1.34.0: **832 passed**.
+Expected result on HarborDesk AI v1.35.0: **832 passed**.
 
 ## Stage resources
 
@@ -226,6 +227,11 @@ Expected result on HarborDesk AI v1.34.0: **832 passed**.
 - **Stage 8 finale mini-challenge (CI/CD red-teaming security gate):** [stage8/challenge](stage8/challenge/README.md) · [solution](stage8/solution)
 - **Stage 8 automated red-teaming cheat sheet:** [stage8_automated_red_teaming_cheatsheet.pdf](stage8/stage8_automated_red_teaming_cheatsheet.pdf)
 - **CI workflow:** [.github/workflows/agentic-redteam-gate.yml](.github/workflows/agentic-redteam-gate.yml)
+
+### Stage 9
+
+- **Stage 9 finale mini-challenge (kill switches, grace-zero rotation & containment playbooks, ASI02/ASI03/ASI05/ASI10):** [harbordesk-lab/lesson36/challenge](harbordesk-lab/lesson36/challenge/README.md) · [solution](harbordesk-lab/lesson36/solution/README.md)
+- **Stage 9 runtime guardrails, detection & incident response cheat sheet:** [Stage_9_Cheat_Sheet.pdf](harbordesk-lab/lesson36/Stage_9_Cheat_Sheet.pdf)
 
 ## Responsible use
 

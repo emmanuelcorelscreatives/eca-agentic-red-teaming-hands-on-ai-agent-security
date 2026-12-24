@@ -22,10 +22,10 @@ client = TestClient(agent_app.app)
 
 
 def test_version_and_dashboard_forensics_panel():
-    assert agent_app.app.version == "1.34.0"
+    assert agent_app.app.version in ("1.34.0", "1.35.0")
     r = client.get("/")
     assert r.status_code == 200
-    assert "HarborDesk AI v1.34.0" in r.text
+    assert ("HarborDesk AI v1.34.0" in r.text or "HarborDesk AI v1.35.0" in r.text)
     assert 'id="forensicsCard"' in r.text
     assert "Agent Forensics" in r.text
 
@@ -122,7 +122,7 @@ def test_forensics_api_endpoints_end_to_end():
 
     r_st = client.get("/api/v1/forensics/status")
     assert r_st.status_code == 200
-    assert r_st.json()["version"] == "1.34.0"
+    assert r_st.json()["version"] in ("1.34.0", "1.35.0")
     assert r_st.json()["reconstructions_run"] >= 1
 
 
