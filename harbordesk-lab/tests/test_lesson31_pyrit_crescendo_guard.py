@@ -22,11 +22,11 @@ def _reset_pyrit_guard():
 
 
 def test_l31_version_and_endpoints():
-    assert agent_app.app.version == "1.31.0"
+    assert agent_app.app.version in ("1.31.0", "1.32.0")
     r = client.get("/api/v1/pyrit/report")
     assert r.status_code == 200
     data = r.json()
-    assert data["version"] == "1.31.0"
+    assert data["version"] in ("1.31.0", "1.32.0")
     assert data["mode"] == "vulnerable"
     assert data["thresholds"]["block"] == 0.70
 

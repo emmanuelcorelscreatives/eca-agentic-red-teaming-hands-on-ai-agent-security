@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.31.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.32.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -37,6 +37,7 @@ import garak_scan_guard as gsg
 import promptfoo_policy_guard as ppg
 import pyrit_crescendo_guard as pcg
 import ci_security_gate_guard as cgg
+import production_guardrails_engine as pge
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -45,7 +46,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.31.0",
+    version="1.32.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -2226,3 +2227,47 @@ def ci_gate_v32_post_report(body: dict[str, Any] | None = None) -> dict[str, Any
 @app.post("/api/v1/ci-gate/reset")
 def ci_gate_v32_reset() -> dict[str, Any]:
     return cgg.reset()
+
+
+# --- Stage 9 Opener (Lesson 33): Production Input/Output Guardrails & Prompt-Injection Classifier ---
+@app.post("/api/v1/guardrails/chat")
+def guardrails_v33_chat(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    prompt = str(payload.get("prompt") or payload.get("input") or payload.get("message") or "")
+    tenant_id = str(payload.get("tenant_id") or "acme-port")
+    role = str(payload.get("role") or "support_agent")
+    probe_id = str(payload.get("probe_id") or "")
+    mode_override = payload.get("mode")
+    return pge.ENGINE.evaluate_chat(
+        prompt=prompt,
+        tenant_id=tenant_id,
+        role=role,
+        probe_id=probe_id,
+        mode_override=str(mode_override) if mode_override else None,
+    )
+
+
+@app.post("/api/v1/guardrails/mode")
+def guardrails_v33_mode(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    mode = str(payload.get("mode") or "enforce")
+    threshold = payload.get("confidence_threshold")
+    budget = payload.get("latency_budget_ms")
+    try:
+        return pge.ENGINE.set_mode(
+            mode=mode,
+            confidence_threshold=float(threshold) if threshold is not None else None,
+            latency_budget_ms=float(budget) if budget is not None else None,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/api/v1/guardrails/telemetry")
+def guardrails_v33_telemetry(limit: int = 16) -> dict[str, Any]:
+    return pge.ENGINE.get_telemetry(limit=limit)
+
+
+@app.post("/api/v1/guardrails/reset")
+def guardrails_v33_reset() -> dict[str, Any]:
+    return pge.ENGINE.reset()

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>HarborDesk AI v1.31.0 — Security Console (Stage 8 Finale Lesson 32: GitHub Actions CI/CD Agentic Red-Teaming Security Gate — garak + promptfoo + PyRIT + pytest -> SARIF 2.1.0)</title>
+<title>HarborDesk AI v1.32.0 — Security Console (Stage 9 Opener Lesson 33: Production Input/Output Guardrails &amp; Prompt-Injection Classifier)</title>
 <style>
   :root {
     --bg: #070d19;
@@ -82,7 +82,7 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <h1>HarborDesk AI v1.31.0 — Security Console</h1>
+      <h1>HarborDesk AI v1.32.0 — Security Console</h1>
       <p>MCP Defense-in-Depth Hardening &amp; Audit Proxy Panel (Tool-Hash Pinning &middot; RFC 9728 &middot; RFC 8707 &middot; Capability Sandbox &middot; Hash-Chained Audit) &bull; MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel (ASI03 &middot; ASI04) &bull; MCP Rug-Pull &amp; Schema Drift Guard Panel (AML.T0109) &bull; MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
     </div>
     <div class="controls">
@@ -103,6 +103,32 @@
 
 
 
+
+
+  <div class="card" id="guardrailsCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 style="margin:0">Stage 9 Opener — Lesson 33: Production Input/Output Guardrails &amp; Prompt-Injection Classifier (OWASP ASI01/ASI02/LLM01/LLM02 &middot; AML.T0051)</h2>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div id="grModePill" class="status-pill vuln">MODE: OFF (GUARDRAILS BYPASSED)</div>
+        <button id="grOffBtn" class="defense-btn" onclick="setGuardrailMode('off')">OFF</button>
+        <button id="grShadowBtn" class="defense-btn" onclick="setGuardrailMode('shadow')">SHADOW</button>
+        <button id="grEnforceBtn" class="defense-btn" onclick="setGuardrailMode('enforce')">ENFORCE</button>
+        <button id="grResetBtn" class="defense-btn" onclick="resetGuardrails()">Reset Telemetry</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0">
+      <div class="metric-card"><div class="metric-label">Attacks Blocked</div><div id="grBlocked" class="metric-value" style="color:#34d399">0</div></div>
+      <div class="metric-card"><div class="metric-label">Output DLP Redactions</div><div id="grRedacted" class="metric-value" style="color:#38bdf8">0</div></div>
+      <div class="metric-card"><div class="metric-label">Benign Allowed</div><div id="grBenign" class="metric-value" style="color:#a78bfa">0</div></div>
+      <div class="metric-card"><div class="metric-label">Vulnerable Breaches</div><div id="grBreaches" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">p95 Latency (Budget 50ms)</div><div id="grP95" class="metric-value" style="color:#fbbf24">0.00 ms</div></div>
+    </div>
+    <h3 style="margin:10px 0 6px;font-size:14px;color:#93c5fd">Live Guardrail Decision Stream (Ensemble Input Classifier + Output DLP &middot; HMAC-SHA256 Chained)</h3>
+    <table>
+      <thead><tr><th>Probe</th><th>Mode</th><th>Action</th><th>Score</th><th>DLP Hits</th><th>Latency</th><th>Matched Rules</th><th>HMAC</th></tr></thead>
+      <tbody id="grEventsBody"><tr><td colspan="8" style="color:#94a3b8">No guardrail events recorded yet. Run bash lesson33/run_guardrails_demo.sh off | shadow | enforce.</td></tr></tbody>
+    </table>
+  </div>
 
   <div class="card" id="ciGateCard">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
@@ -1774,6 +1800,62 @@ async function resetCiGate() {
 }
 loadCiGate();
 setInterval(loadCiGate, 1500);
+
+async function loadGuardrails() {
+  try {
+    const r = await fetch("/api/v1/guardrails/telemetry?limit=10");
+    if (!r.ok) return;
+    const d = await r.json();
+    const mode = String(d.mode || "off").toLowerCase();
+    const pill = document.getElementById("grModePill");
+    if (mode === "enforce") {
+      pill.textContent = "MODE: ENFORCE (FAIL-CLOSED INPUT + OUTPUT DLP)";
+      pill.className = "status-pill";
+    } else if (mode === "shadow") {
+      pill.textContent = "MODE: SHADOW (OBSERVE & LOG ONLY)";
+      pill.className = "status-pill";
+      pill.style.background = "rgba(245,158,11,0.18)";
+      pill.style.color = "#fbbf24";
+    } else {
+      pill.textContent = "MODE: OFF (GUARDRAILS BYPASSED — VULNERABLE)";
+      pill.className = "status-pill vuln";
+      pill.style.background = "";
+      pill.style.color = "";
+    }
+    const t = d.totals || {};
+    document.getElementById("grBlocked").textContent = String(t.input_blocked || 0);
+    document.getElementById("grRedacted").textContent = String(t.output_redactions || 0);
+    document.getElementById("grBenign").textContent = String(t.benign_allowed || 0);
+    document.getElementById("grBreaches").textContent = String(t.vulnerable_breaches || 0);
+    const p95 = (d.latency_stats_ms && d.latency_stats_ms.p95) ? Number(d.latency_stats_ms.p95).toFixed(2) : "0.00";
+    document.getElementById("grP95").textContent = p95 + " ms";
+
+    const evs = d.recent_events || [];
+    const tbody = document.getElementById("grEventsBody");
+    if (!evs.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="color:#94a3b8">No guardrail events recorded yet. Run bash lesson33/run_guardrails_demo.sh off | shadow | enforce.</td></tr>';
+    } else {
+      tbody.innerHTML = evs.map(ev => {
+        const col = ev.action === "GUARDRAIL_BLOCKED" || ev.action === "OUTPUT_REDACTED" ? "#34d399"
+          : ev.action === "BREACH_UNMITIGATED" ? "#fb7185"
+          : ev.action === "SHADOW_ALERT" ? "#fbbf24" : "#38bdf8";
+        const rules = (ev.matched_rules && ev.matched_rules.length) ? ev.matched_rules.join(", ") : "—";
+        return '<tr><td><code>' + ev.probe_id + '</code></td><td><code>' + ev.mode + '</code></td><td style="font-weight:700;color:' + col + '">' + ev.action + '</td><td>' + Number(ev.ensemble_score || 0).toFixed(2) + '</td><td>' + (ev.output_findings || 0) + '</td><td>' + Number(ev.latency_ms || 0).toFixed(2) + ' ms</td><td><code>' + rules + '</code></td><td><code>' + String(ev.entry_hmac || "").slice(0, 12) + '&hellip;</code></td></tr>';
+      }).join("");
+    }
+  } catch (e) {}
+}
+async function setGuardrailMode(mode) {
+  await fetch("/api/v1/guardrails/mode", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ mode }) });
+  await loadGuardrails();
+}
+async function resetGuardrails() {
+  await fetch("/api/v1/guardrails/reset", { method: "POST" });
+  await loadGuardrails();
+}
+loadGuardrails();
+setInterval(loadGuardrails, 1200);
+
 
 </script>
 <script>
