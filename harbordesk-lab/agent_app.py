@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.32.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.33.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -38,6 +38,7 @@ import promptfoo_policy_guard as ppg
 import pyrit_crescendo_guard as pcg
 import ci_security_gate_guard as cgg
 import production_guardrails_engine as pge
+import anomaly_drift_engine as ade
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -46,7 +47,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.32.0",
+    version="1.33.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -2271,3 +2272,52 @@ def guardrails_v33_telemetry(limit: int = 16) -> dict[str, Any]:
 @app.post("/api/v1/guardrails/reset")
 def guardrails_v33_reset() -> dict[str, Any]:
     return pge.ENGINE.reset()
+
+
+# --- Stage 9 (Lesson 34): Runtime Behavioral Detection & Drift Telemetry Engine ---
+@app.post("/api/v1/detection/ingest")
+def detection_v34_ingest(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    return ade.ENGINE.ingest_event(
+        session_id=str(payload.get("session_id") or "sess-default"),
+        tool_name=str(payload.get("tool_name") or "lookup_ticket"),
+        args=payload.get("args") if isinstance(payload.get("args"), dict) else {},
+        tenant_id=str(payload.get("tenant_id") or "acme-port"),
+        user_goal=str(payload.get("user_goal") or ""),
+        payload_bytes=int(payload.get("payload_bytes") or 0),
+        timestamp=payload.get("timestamp"),
+        expected_benign=bool(payload.get("expected_benign", False)),
+        mode_override=str(payload["mode"]) if payload.get("mode") else None,
+    )
+
+
+@app.post("/api/v1/detection/ingest-batch")
+def detection_v34_ingest_batch(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    events = payload.get("events") if isinstance(payload.get("events"), list) else []
+    mode_override = str(payload["mode"]) if payload.get("mode") else None
+    return ade.ENGINE.ingest_batch(events=events, mode_override=mode_override)
+
+
+@app.post("/api/v1/detection/mode")
+def detection_v34_mode(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    mode = str(payload.get("mode") or "enforce")
+    threshold = payload.get("quarantine_threshold")
+    try:
+        return ade.ENGINE.set_mode(
+            mode=mode,
+            quarantine_threshold=float(threshold) if threshold is not None else None,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/api/v1/detection/telemetry")
+def detection_v34_telemetry(limit: int = 20) -> dict[str, Any]:
+    return ade.ENGINE.get_telemetry(limit=limit)
+
+
+@app.post("/api/v1/detection/reset")
+def detection_v34_reset() -> dict[str, Any]:
+    return ade.ENGINE.reset()
