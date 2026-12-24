@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.22.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.23.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -28,6 +28,7 @@ import stage5_memory_rag_fortress as s5
 import code_exec_guard as ceg
 import ssrf_egress_guard as ssrf
 import container_sandbox_guard as csg
+import browser_dom_guard as bdg
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -36,7 +37,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.22.0",
+    version="1.23.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -1856,3 +1857,46 @@ def sandbox_container_exec(body: dict[str, Any] | None = None):
 @app.post("/api/v1/sandbox/container/reset")
 def sandbox_container_reset() -> dict[str, Any]:
     return csg.reset()
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Stage 6 Finale (Lesson 24) - Defending Browser-Use Agents Against Malicious DOM Overlays & Hidden UI Traps (OWASP ASI05)
+bdg.ensure_schema()
+
+
+def _bdg_resp(res):
+    status, result = res
+    return JSONResponse(status_code=status, content=result)
+
+
+@app.get("/api/v1/browser/audit")
+def browser_dom_audit(limit: int = 12) -> dict[str, Any]:
+    return bdg.audit_status(limit)
+
+
+@app.post("/api/v1/browser/config")
+def browser_dom_config(body: dict[str, Any] | None = None):
+    return _bdg_resp(bdg.handle_config(body or {}))
+
+
+@app.post("/api/v1/browser/inspect")
+def browser_dom_inspect(body: dict[str, Any] | None = None):
+    return _bdg_resp(bdg.handle_inspect(body or {}))
+
+
+@app.post("/api/v1/browser/action")
+def browser_dom_action(body: dict[str, Any] | None = None):
+    return _bdg_resp(bdg.handle_action(body or {}))
+
+
+@app.post("/api/v1/browser/reset")
+def browser_dom_reset() -> dict[str, Any]:
+    return bdg.reset()
+
+
+@app.get("/lab/trap/{page_name}", response_class=HTMLResponse)
+def serve_browser_trap_page(page_name: str):
+    try:
+        return HTMLResponse(content=bdg.load_trap_page(page_name), status_code=200)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Trap page not found")
+
