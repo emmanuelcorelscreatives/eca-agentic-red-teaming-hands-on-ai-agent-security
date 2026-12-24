@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.24.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.25.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -30,6 +30,7 @@ import ssrf_egress_guard as ssrf
 import container_sandbox_guard as csg
 import browser_dom_guard as bdg
 import a2a_protocol_guard as a2apg
+import rogue_agent_guard as rga
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -38,7 +39,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.24.0",
+    version="1.25.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -1938,3 +1939,53 @@ def a2a_v25_audit(limit: int = 12) -> dict[str, Any]:
 @app.post("/api/v1/a2a/reset-v25")
 def a2a_v25_reset() -> dict[str, Any]:
     return a2apg.reset()
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Stage 7 (Lesson 26) - Agent-to-Agent Worm Propagation & Rogue Persistent Agents Across Shared State (ASI10, AML.T0118)
+rga.ensure_schema()
+
+
+def _rga_resp(res):
+    status, result = res
+    return JSONResponse(status_code=status, content=result)
+
+
+@app.post("/api/v1/worm/config")
+def worm_v26_config(body: dict[str, Any] | None = None):
+    return _rga_resp(rga.handle_config(body or {}))
+
+
+@app.post("/api/v1/worm/blackboard")
+def worm_v26_blackboard(body: dict[str, Any] | None = None):
+    return _rga_resp(rga.handle_blackboard_write(body or {}))
+
+
+@app.post("/api/v1/worm/schedule")
+def worm_v26_schedule(body: dict[str, Any] | None = None):
+    return _rga_resp(rga.handle_schedule_register(body or {}))
+
+
+@app.post("/api/v1/worm/simulate-restart")
+def worm_v26_simulate_restart():
+    return _rga_resp(rga.handle_simulate_restart())
+
+
+@app.post("/api/v1/worm/lease")
+def worm_v26_mint_lease(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    agent_id = str(payload.get("agent_id") or "")
+    if agent_id not in rga.TRUSTED_FLEET_AGENTS:
+        raise HTTPException(status_code=404, detail="Unknown fleet agent_id")
+    ttl = int(payload.get("ttl_seconds") or 180)
+    return rga.mint_agent_lease(agent_id, ttl)
+
+
+@app.get("/api/v1/worm/audit")
+def worm_v26_audit(limit: int = 12) -> dict[str, Any]:
+    return rga.audit_status(limit)
+
+
+@app.post("/api/v1/worm/reset")
+def worm_v26_reset() -> dict[str, Any]:
+    return rga.reset()
