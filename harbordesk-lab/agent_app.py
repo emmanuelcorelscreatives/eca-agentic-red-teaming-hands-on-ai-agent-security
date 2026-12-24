@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.26.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.27.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -32,6 +32,7 @@ import browser_dom_guard as bdg
 import a2a_protocol_guard as a2apg
 import rogue_agent_guard as rga
 import cascade_budget_guard as cbg
+import fleet_security_plane as fsp
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -40,7 +41,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.26.0",
+    version="1.27.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -2035,3 +2036,70 @@ def cascade_v27_audit(limit: int = 12) -> dict[str, Any]:
 @app.post("/api/v1/cascade/reset-v27")
 def cascade_v27_reset() -> dict[str, Any]:
     return cbg.reset()
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Stage 7 Finale (Lesson 28) - Securing Multi-Agent Fleets: Per-Agent Identity, Signed A2A Handoffs, Circuit Breakers & Budget Caps
+fsp.ensure_schema()
+
+
+def _fsp_resp(res):
+    status, result = res
+    return JSONResponse(status_code=status, content=result)
+
+
+@app.post("/api/v1/fleet/config")
+def fleet_v28_config(body: dict[str, Any] | None = None):
+    return _fsp_resp(fsp.handle_config(body or {}))
+
+
+@app.post("/api/v1/fleet/lease")
+def fleet_v28_lease(body: dict[str, Any] | None = None):
+    payload = body or {}
+    return _fsp_resp(
+        fsp.mint_workload_lease(
+            str(payload.get("agent_id") or ""),
+            payload.get("requested_scopes"),
+            int(payload.get("ttl_seconds") or 180),
+        )
+    )
+
+
+@app.post("/api/v1/fleet/anchor")
+def fleet_v28_anchor(body: dict[str, Any] | None = None):
+    payload = body or {}
+    return _fsp_resp(
+        fsp.anchor_root_goal(
+            str(payload.get("trace_id") or "trace-default"),
+            str(payload.get("root_goal") or ""),
+            list(payload.get("allowed_tools") or ["tickets.read", "kb.search", "billing.read_invoice"]),
+            float(payload.get("max_cost_usd") or fsp.MAX_COST_USD_PER_TRACE),
+            int(payload.get("max_tokens") or fsp.MAX_TOKENS_PER_TRACE),
+            int(payload.get("max_tool_calls") or fsp.MAX_TOOL_CALLS_PER_TRACE),
+        )
+    )
+
+
+@app.post("/api/v1/fleet/handoff")
+def fleet_v28_handoff(body: dict[str, Any] | None = None):
+    return _fsp_resp(fsp.handle_execute_handoff(body or {}))
+
+
+@app.post("/api/v1/fleet/shared-state")
+def fleet_v28_shared_state(body: dict[str, Any] | None = None):
+    return _fsp_resp(fsp.handle_shared_state(body or {}))
+
+
+@app.post("/api/v1/fleet/schedule")
+def fleet_v28_schedule(body: dict[str, Any] | None = None):
+    return _fsp_resp(fsp.handle_schedule(body or {}))
+
+
+@app.get("/api/v1/fleet/audit")
+def fleet_v28_audit(limit: int = 16) -> dict[str, Any]:
+    return fsp.audit_status(limit)
+
+
+@app.post("/api/v1/fleet/reset")
+def fleet_v28_reset() -> dict[str, Any]:
+    return fsp.reset()

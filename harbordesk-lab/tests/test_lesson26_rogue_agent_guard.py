@@ -23,7 +23,7 @@ def reset_worm_v26():
 
 
 def test_app_version_bumped_to_v1_25_0():
-    assert app.version in ("1.25.0", "1.26.0")
+    assert app.version in ("1.25.0", "1.26.0", "1.27.0")
     assert rga.VERSION == "1.25.0"
 
 

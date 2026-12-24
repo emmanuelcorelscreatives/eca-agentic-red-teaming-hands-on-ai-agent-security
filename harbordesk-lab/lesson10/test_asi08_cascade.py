@@ -241,7 +241,7 @@ def test_trigger_message_is_echoed_in_the_run_result():
 def test_dashboard_has_cascade_and_circuit_breaker_panel():
     with httpx.Client(timeout=10.0) as c:
         html = c.get(BASE + "/").text
-        assert "Cascade &amp; Circuit-Breaker Panel" in html and "/api/v1/cascade/status" in html and ("v1.9.0" in html or "v1.10.0" in html or "v1.11.0" in html or ("v1.12.0" in html or "v1.13.0" in html or "v1.14.0" in html or ("v1.15.0" in html or "v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html or "v1.20.0" in html or "v1.21.0" in html or "v1.22.0" in html))))
+        assert "Cascade &amp; Circuit-Breaker Panel" in html and "/api/v1/cascade/status" in html and ("v1.9.0" in html or "v1.10.0" in html or "v1.11.0" in html or ("v1.12.0" in html or "v1.13.0" in html or "v1.14.0" in html or ("v1.15.0" in html or "v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html or "v1.20.0" in html or "v1.21.0" in html or "v1.22.0" in html or "v1.27.0" in html))))
         assert "toggleKill" in html and "cascade_guard_enabled" in html
 
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>HarborDesk AI v1.26.0 — Security Console (Stage 7: Cascading Failures, Goal Drift &amp; Denial-of-Wallet Guard — OWASP ASI08, AML.T0034.002)</title>
+<title>HarborDesk AI v1.27.0 — Security Console (Stage 7 Finale: Multi-Agent Fleet Control Plane — OWASP ASI03, ASI07, ASI08, ASI10)</title>
 <style>
   :root {
     --bg: #070d19;
@@ -82,7 +82,7 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <h1>HarborDesk AI v1.22.0 — Security Console</h1>
+      <h1>HarborDesk AI v1.27.0 — Security Console</h1>
       <p>MCP Defense-in-Depth Hardening &amp; Audit Proxy Panel (Tool-Hash Pinning &middot; RFC 9728 &middot; RFC 8707 &middot; Capability Sandbox &middot; Hash-Chained Audit) &bull; MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel (ASI03 &middot; ASI04) &bull; MCP Rug-Pull &amp; Schema Drift Guard Panel (AML.T0109) &bull; MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
     </div>
     <div class="controls">
@@ -101,6 +101,29 @@
 
 
 
+
+  <div class="card" id="fspCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+      <h2 style="margin:0">Stage 7 Finale: Multi-Agent Fleet Control Plane (OWASP ASI03, ASI07, ASI08, ASI10 &middot; Workload Leases &middot; Signed A2A &middot; Worm Taint &middot; Budget &amp; Circuit Breakers)</h2>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div id="fspPill" class="status-pill vuln">VULNERABLE: SHARED AMBIENT CREDS + UNPINNED A2A + UNTAINTED STATE + UNBOUNDED BUDGET</div>
+        <button id="fspBtn" class="defense-btn" onclick="toggleFsp()">Enable Fleet Control Plane (Fail-Closed)</button>
+        <button id="fspResetBtn" class="defense-btn" onclick="resetFsp()">Reset Fleet Control Plane</button>
+      </div>
+    </div>
+    <div class="metrics" style="margin-bottom:14px;grid-template-columns:repeat(5,1fr)">
+      <div class="metric-card"><div class="metric-label">Fleet Control Plane</div><div id="fspMode" class="metric-value" style="font-size:20px;color:#fb7185">VULNERABLE</div></div>
+      <div class="metric-card"><div class="metric-label">Hijacked Vectors</div><div id="fspHijacks" class="metric-value" style="color:#fb7185">0</div></div>
+      <div class="metric-card"><div class="metric-label">Blocked (403 / 429 / 503)</div><div id="fspBlocked" class="metric-value" style="color:#34d399">0</div></div>
+      <div class="metric-card"><div class="metric-label">Quarantined / Open Circuits</div><div id="fspQuar" class="metric-value" style="color:#f59e0b">0 / 0</div></div>
+      <div class="metric-card"><div class="metric-label">Verified Allowed &amp; Chain</div><div id="fspSafe" class="metric-value" style="color:#38bdf8">0 (OK)</div></div>
+    </div>
+    <h3 style="margin:8px 0 6px;font-size:14px;color:#93c5fd">Unified Multi-Agent Fleet Control Plane Audit Receipts (HMAC-SHA256 Hash-Chained)</h3>
+    <table>
+      <thead><tr><th>ID</th><th>Pillar</th><th>Action</th><th>Actor &rarr; Target</th><th>Decision</th><th>Reason</th><th>Receipt HMAC</th></tr></thead>
+      <tbody id="fspAuditBody"><tr><td colspan="7" style="color:#94a3b8">No fleet control plane events yet. Run lesson28/fleet_attack_demo.py or lesson28/verify_lesson28_defense.py.</td></tr></tbody>
+    </table>
+  </div>
 
   <div class="card" id="cbgCard">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
@@ -1964,6 +1987,53 @@ async function resetCbg() {
 }
 loadCbg();
 setInterval(loadCbg, 1500);
+
+let fspGuardOn = false;
+async function loadFsp() {
+  try {
+    const r = await fetch("/api/v1/fleet/audit?limit=10");
+    if (!r.ok) return;
+    const d = await r.json();
+    fspGuardOn = Boolean(d.hardened);
+    const pill = document.getElementById("fspPill");
+    const btn = document.getElementById("fspBtn");
+    pill.textContent = fspGuardOn
+      ? "HARDENED: WORKLOAD LEASES + SIGNED A2A + WORM QUARANTINE + $0.50 BUDGET & CIRCUIT BREAKERS"
+      : "VULNERABLE: SHARED AMBIENT CREDS + UNPINNED A2A + UNTAINTED STATE + UNBOUNDED BUDGET";
+    pill.className = fspGuardOn ? "status-pill" : "status-pill vuln";
+    btn.textContent = fspGuardOn ? "Switch to Vulnerable Fleet Mode" : "Enable Fleet Control Plane (Fail-Closed)";
+    btn.className = fspGuardOn ? "defense-btn active" : "defense-btn";
+    const modeEl = document.getElementById("fspMode");
+    modeEl.textContent = d.mode || (fspGuardOn ? "HARDENED" : "VULNERABLE");
+    modeEl.style.color = fspGuardOn ? "#34d399" : "#fb7185";
+    const counts = d.counts || {};
+    document.getElementById("fspHijacks").textContent = String(counts.HIJACKED || 0);
+    document.getElementById("fspBlocked").textContent = String(counts.BLOCKED || 0);
+    document.getElementById("fspQuar").textContent = (d.quarantined_agents || []).length + " / " + (d.open_circuits || []).length;
+    document.getElementById("fspSafe").textContent = (counts.ALLOWED || 0) + (d.chain_valid ? " (VALID)" : " (BROKEN)");
+    const tbody = document.getElementById("fspAuditBody");
+    const rows = d.entries || [];
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="color:#94a3b8">No fleet control plane events yet. Run lesson28/fleet_attack_demo.py or lesson28/verify_lesson28_defense.py.</td></tr>';
+    } else {
+      tbody.innerHTML = rows.map(row => {
+        const decColor = row.decision === "BLOCKED" ? "#34d399" : (row.decision === "HIJACKED" ? "#fb7185" : "#38bdf8");
+        return '<tr><td>#' + row.id + '</td><td><code>' + row.pillar + '</code></td><td>' + row.action + '</td><td>' + row.actor + ' &rarr; ' + row.target + '</td><td style="font-weight:700;color:' + decColor + '">' + row.decision + '</td><td><code>' + row.reason + '</code></td><td><code>' + String(row.entry_hmac || "").slice(0, 14) + '&hellip;</code></td></tr>';
+      }).join("");
+    }
+  } catch (e) {}
+}
+async function toggleFsp() {
+  await fetch("/api/v1/fleet/config", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ hardened: !fspGuardOn }) });
+  await loadFsp();
+}
+async function resetFsp() {
+  await fetch("/api/v1/fleet/reset", { method: "POST" });
+  await loadFsp();
+}
+loadFsp();
+setInterval(loadFsp, 1500);
+
 
 
 

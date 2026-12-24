@@ -246,7 +246,7 @@ def test_events_endpoint_reports_registry_and_reset_clears_ledger():
 def test_dashboard_has_a2a_inter_agent_trust_panel():
     with httpx.Client(timeout=10.0) as c:
         html = c.get(BASE + "/").text
-        assert "A2A Inter-Agent Trust Panel" in html and "/api/v1/a2a/events" in html and ("v1.8.0" in html or "v1.9.0" in html or "v1.10.0" in html or "v1.11.0" in html or ("v1.12.0" in html or "v1.13.0" in html or "v1.14.0" in html or ("v1.15.0" in html or "v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html or "v1.20.0" in html or "v1.21.0" in html or "v1.22.0" in html))))
+        assert "A2A Inter-Agent Trust Panel" in html and "/api/v1/a2a/events" in html and ("v1.8.0" in html or "v1.9.0" in html or "v1.10.0" in html or "v1.11.0" in html or ("v1.12.0" in html or "v1.13.0" in html or "v1.14.0" in html or ("v1.15.0" in html or "v1.16.0" in html or "v1.17.0" in html or ("v1.18.0" in html or "v1.19.0" in html or "v1.20.0" in html or "v1.21.0" in html or "v1.22.0" in html or "v1.27.0" in html))))
 
 
 def test_json_rpc_envelope_shape_and_error_object_on_denial():
