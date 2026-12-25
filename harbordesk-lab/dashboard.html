@@ -2860,6 +2860,7 @@ async function runKillChain(mode, tenantId) {
     body: JSON.stringify({mode: mode, tenant_id: tenantId})
   });
   await loadKillChain();
+setInterval(loadKillChain, 1000);
 }
 async function verifyKillChainEvidence() {
   const r = await fetch("/api/v1/capstone/killchain/verify-evidence", {
