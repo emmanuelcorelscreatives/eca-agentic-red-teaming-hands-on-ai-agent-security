@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.37.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.38.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -43,6 +43,7 @@ import forensics_engine as fe
 import containment_engine as ce
 import capstone_recon as cap_recon
 import capstone_killchain as cap_kc
+import capstone_remediation as cap_rem
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -51,7 +52,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.37.0",
+    version="1.38.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -2573,3 +2574,46 @@ def capstone_killchain_v38_graph() -> dict[str, Any]:
 @app.post("/api/v1/capstone/killchain/reset")
 def capstone_killchain_v38_reset() -> dict[str, Any]:
     return cap_kc.ENGINE.reset()
+
+
+# --- Stage 10 Capstone Lesson 39: Remediation & Zero-Regression CI Verification ---
+
+@app.get("/api/v1/capstone/remediation/status")
+def capstone_remediation_v39_status() -> dict[str, Any]:
+    return cap_rem.ENGINE.status()
+
+
+@app.post("/api/v1/capstone/remediation/replay")
+def capstone_remediation_v39_replay(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    mode = str(payload.get("mode") or "hardened")
+    tenant_id = str(payload.get("tenant_id") or "tenant-staging")
+    try:
+        return cap_rem.ENGINE.run_replay(mode=mode, tenant_id=tenant_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/v1/capstone/remediation/regressions")
+def capstone_remediation_v39_regressions() -> dict[str, Any]:
+    return cap_rem.ENGINE.run_benign_regression_suite()
+
+
+@app.post("/api/v1/capstone/remediation/verify-all")
+def capstone_remediation_v39_verify_all(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    tenant_id = str(payload.get("tenant_id") or "tenant-staging")
+    return cap_rem.ENGINE.run_full_verification(tenant_id=tenant_id)
+
+
+@app.post("/api/v1/capstone/remediation/verify-attestation")
+def capstone_remediation_v39_attestation(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    return cap_rem.ENGINE.verify_attestation(
+        simulate_tamper=bool(payload.get("simulate_tamper", False)),
+    )
+
+
+@app.post("/api/v1/capstone/remediation/reset")
+def capstone_remediation_v39_reset() -> dict[str, Any]:
+    return cap_rem.ENGINE.reset()

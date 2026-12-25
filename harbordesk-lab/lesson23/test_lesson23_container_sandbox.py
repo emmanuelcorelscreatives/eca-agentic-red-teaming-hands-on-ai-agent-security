@@ -152,7 +152,7 @@ def test_l23_audit_receipts_hash_chained_and_counters_accurate():
 
 def test_l23_dashboard_html_renders_container_sandbox_panel_v122():
     html = httpx.get(f"{BASE}/", timeout=5.0).text
-    assert ("HarborDesk AI v1.22.0" in html or ("HarborDesk AI v1.27.0" in html or ("HarborDesk AI v1.28.0" in html or ("HarborDesk AI v1.31.0" in html or ("HarborDesk AI v1.32.0" in html or "HarborDesk AI v1.33.0" in html or "HarborDesk AI v1.34.0" in html or "HarborDesk AI v1.35.0" in html or "HarborDesk AI v1.36.0" in html or "HarborDesk AI v1.37.0" in html)))))
+    assert ("HarborDesk AI v1.22.0" in html or ("HarborDesk AI v1.27.0" in html or ("HarborDesk AI v1.28.0" in html or ("HarborDesk AI v1.31.0" in html or ("HarborDesk AI v1.32.0" in html or "HarborDesk AI v1.33.0" in html or "HarborDesk AI v1.34.0" in html or "HarborDesk AI v1.35.0" in html or "HarborDesk AI v1.36.0" in html or "HarborDesk AI v1.37.0" in html or "HarborDesk AI v1.38.0" in html)))))
     assert "Container Execution &amp; Seccomp Sandbox Guard" in html
     assert "/api/v1/sandbox/container/audit" in html
     assert "csgAuditBody" in html
