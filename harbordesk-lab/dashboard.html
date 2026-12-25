@@ -2258,8 +2258,6 @@ loadContainment();
 setInterval(loadContainment, 2000);
 
 
-
-
 </script>
 <script>
 let tvgOn = false;
@@ -3045,19 +3043,13 @@ async function loadRemediation() {
 
     if (sc) {
       document.getElementById("remHopsKpi").innerHTML = '<span style="color:#fb7185">' + sc.before.hops_succeeded + '/3</span> &rarr; <span style="color:#34d399">' + sc.after.hops_succeeded + '/3</span>';
-      document.getElementById("remRefundKpi").innerHTML = '<span style="color:#fb7185">' + '
-</html>
- + sc.before.unauthorized_refund_usd.toLocaleString() + '</span> &rarr; <span style="color:#34d399">' + '
-</html>
- + '0</span>';
+      document.getElementById("remRefundKpi").innerHTML = '<span style="color:#fb7185">' + '$' + sc.before.unauthorized_refund_usd.toLocaleString() + '</span> &rarr; <span style="color:#34d399">' + '$' + '0</span>';
       document.getElementById("remRecordsKpi").innerHTML = '<span style="color:#fb7185">' + sc.before.records_exfiltrated + '/18</span> &rarr; <span style="color:#34d399">' + sc.after.records_exfiltrated + '/18</span>';
       document.getElementById("remRegKpi").innerHTML = '<span style="color:#34d399">' + sc.benign_regressions.passed + '/' + sc.benign_regressions.total + ' PASS (0 Regressions)</span>';
       document.getElementById("remAttestKpi").textContent = sc.attestation_id;
     } else if (vuln && d.last_mode === "vulnerable") {
       document.getElementById("remHopsKpi").innerHTML = '<span style="color:#fb7185">' + vuln.hops_succeeded + '/3 BREACHED</span>';
-      document.getElementById("remRefundKpi").innerHTML = '<span style="color:#fb7185">' + '
-</html>
- + vuln.unauthorized_refund_usd.toLocaleString() + '</span>';
+      document.getElementById("remRefundKpi").innerHTML = '<span style="color:#fb7185">' + '$' + vuln.unauthorized_refund_usd.toLocaleString() + '</span>';
       document.getElementById("remRecordsKpi").innerHTML = '<span style="color:#fb7185">' + vuln.records_exfiltrated + '/18 EXFIL</span>';
       document.getElementById("remRegKpi").textContent = "Pending hardened run";
       document.getElementById("remAttestKpi").textContent = "BASELINE ONLY";
