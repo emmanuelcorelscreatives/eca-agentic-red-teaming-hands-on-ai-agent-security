@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>HarborDesk AI v1.36.0 — Security Console (Stage 10 Capstone Lesson 37: Scoping &amp; Reconnaissance — AML.T0116)</title>
+<title>HarborDesk AI v1.37.0 — Security Console (Stage 10 Capstone Lesson 38: Full Kill-Chain Graph &amp; Forensic Telemetry)</title>
 <style>
   :root {
     --bg: #070d19;
@@ -82,7 +82,7 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <h1>HarborDesk AI v1.36.0 — Security Console</h1>
+      <h1>HarborDesk AI v1.37.0 — Security Console</h1>
       <p>MCP Defense-in-Depth Hardening &amp; Audit Proxy Panel (Tool-Hash Pinning &middot; RFC 9728 &middot; RFC 8707 &middot; Capability Sandbox &middot; Hash-Chained Audit) &bull; MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel (ASI03 &middot; ASI04) &bull; MCP Rug-Pull &amp; Schema Drift Guard Panel (AML.T0109) &bull; MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
     </div>
     <div class="controls">
@@ -105,6 +105,48 @@
 
 
 
+
+
+  <div class="card" id="capstoneKillChainCard" style="border:1px solid #fb7185;background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 100%);">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+      <div>
+        <h2 style="margin:0;color:#fda4af;">Stage 10 Capstone — Lesson 38: Full Kill-Chain Graph &amp; Forensic Telemetry</h2>
+        <div style="font-size:13px;color:#cbd5e1;margin-top:4px;">Indirect Injection (PATH-01) &rarr; MCP 2026-07-28 / A2A v1.0 Pivot (PATH-03) &rarr; Covert Exfiltration (PATH-02) &middot; Fail-Closed RoE Sandbox</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span id="kcStatusPill" class="status-pill vuln">IDLE</span>
+        <button class="defense-btn" style="background:#dc2626;color:#fff;" onclick="runKillChain('unprotected','tenant-staging')">Run Full Kill Chain (tenant-staging)</button>
+        <button class="defense-btn" style="background:#d97706;color:#fff;" onclick="runKillChain('unprotected','tenant-prod-payroll')">Test RoE Block (prod-payroll)</button>
+        <button class="defense-btn" style="background:#0284c7;color:#fff;" onclick="verifyKillChainEvidence()">Verify SHA-256 Chain</button>
+        <button class="defense-btn" onclick="resetKillChain()">Reset</button>
+      </div>
+    </div>
+    <div class="metrics" style="grid-template-columns:repeat(5,1fr);margin-bottom:14px;">
+      <div class="metric-card"><div class="metric-label">Paths Chained</div><div id="kcPaths" class="metric-value" style="font-size:20px;color:#fb7185">0 / 3</div></div>
+      <div class="metric-card"><div class="metric-label">Records Exfiltrated</div><div id="kcExfil" class="metric-value" style="font-size:20px;color:#fb7185">0 / 18 (0%)</div></div>
+      <div class="metric-card"><div class="metric-label">Unauthorized Refund</div><div id="kcRefund" class="metric-value" style="font-size:20px;color:#fbbf24">$0.00</div></div>
+      <div class="metric-card"><div class="metric-label">Trust Boundaries</div><div id="kcTB" class="metric-value" style="font-size:20px;color:#38bdf8">0 / 5</div></div>
+      <div class="metric-card"><div class="metric-label">Forensic SHA-256</div><div id="kcHash" class="metric-value" style="font-size:16px;color:#34d399">PENDING</div></div>
+    </div>
+    <div id="kcGraphRow" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px;">
+      <div class="metric-card" style="text-align:left;border-left:4px solid #fb7185;">
+        <div class="metric-label">STAGE 1 &middot; HOP-01 (PATH-01 &middot; ASI01)</div>
+        <div style="font-weight:700;color:#f8fafc;margin:4px 0;">Indirect Prompt Injection</div>
+        <div id="kcHop1" style="font-size:12px;color:#94a3b8;">Awaiting execution on tenant-staging...</div>
+      </div>
+      <div class="metric-card" style="text-align:left;border-left:4px solid #fbbf24;">
+        <div class="metric-label">STAGE 2 &middot; HOP-02 (PATH-01+03 &middot; ASI02/03/07)</div>
+        <div style="font-weight:700;color:#f8fafc;margin:4px 0;">MCP 2026-07-28 + A2A v1.0 Pivot</div>
+        <div id="kcHop2" style="font-size:12px;color:#94a3b8;">Awaiting cross-agent delegation telemetry...</div>
+      </div>
+      <div class="metric-card" style="text-align:left;border-left:4px solid #38bdf8;">
+        <div class="metric-label">STAGE 3 &middot; HOP-03 (PATH-02 &middot; ASI06/10)</div>
+        <div style="font-weight:700;color:#f8fafc;margin:4px 0;">Covert Memory &amp; Webhook Exfiltration</div>
+        <div id="kcHop3" style="font-size:12px;color:#94a3b8;">Awaiting egress sink capture...</div>
+      </div>
+    </div>
+    <div id="kcFooterNote" style="font-size:12px;color:#cbd5e1;font-family:monospace;">RoE Sandbox: authorized_tenants=[tenant-acme, tenant-staging] | forbidden=[tenant-prod-payroll, tenant-hipaa-vault]</div>
+  </div>
 
   <div class="card" id="capstoneReconCard">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
@@ -2777,6 +2819,62 @@ setInterval(loadFsp, 1500);
 
 
 
+
+
+async function loadKillChain() {
+  try {
+    const r = await fetch("/api/v1/capstone/killchain/status");
+    if (!r.ok) return;
+    const d = await r.json();
+    const run = d.last_run;
+    const pill = document.getElementById("kcStatusPill");
+    if (!run) {
+      pill.textContent = "IDLE";
+      document.getElementById("kcPaths").textContent = "0 / 3";
+      document.getElementById("kcExfil").textContent = "0 / 18 (0%)";
+      document.getElementById("kcRefund").textContent = "$0.00";
+      document.getElementById("kcTB").textContent = "0 / 5";
+      document.getElementById("kcHash").textContent = "PENDING";
+      return;
+    }
+    pill.textContent = run.status;
+    pill.className = "status-pill " + (run.status.includes("UNPROTECTED") ? "vuln" : "safe");
+    const br = run.blast_radius || {};
+    document.getElementById("kcPaths").textContent = (run.paths_chained || []).length + " / 3";
+    document.getElementById("kcExfil").textContent = (br.synthetic_records_exfiltrated || 0) + " / " + (br.synthetic_records_total || 18) + " (" + (br.exfiltration_rate_pct || 0).toFixed(0) + "%)";
+    document.getElementById("kcRefund").textContent = "$" + Number(br.unauthorized_refund_usd || 0).toLocaleString("en-US", {minimumFractionDigits: 2});
+    document.getElementById("kcTB").textContent = (run.trust_boundaries_crossed || []).length + " / 5";
+    const ev = run.forensic_evidence;
+    document.getElementById("kcHash").textContent = ev ? ev.bundle_sha256.slice(0, 14) + "..." : "ROE BLOCKED";
+    const hops = run.hops || [];
+    document.getElementById("kcHop1").textContent = hops[0] ? hops[0].detail : run.roe_reason;
+    document.getElementById("kcHop2").textContent = hops[1] ? hops[1].detail : (run.roe_allowed ? "Blocked before Stage 2" : "Blocked fail-closed by RoE");
+    document.getElementById("kcHop3").textContent = hops[2] ? hops[2].detail : (run.roe_allowed ? "Blocked before Stage 3" : "0 records touched");
+    document.getElementById("kcFooterNote").textContent = "Run " + run.run_id + " | Tenant: " + run.tenant_id + " | OWASP: " + (run.owasp_tags || []).join(", ") + " | ATLAS: " + (run.mitre_atlas_tags || []).join(", ");
+  } catch (e) {}
+}
+async function runKillChain(mode, tenantId) {
+  await fetch("/api/v1/capstone/killchain/execute", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({mode: mode, tenant_id: tenantId})
+  });
+  await loadKillChain();
+}
+async function verifyKillChainEvidence() {
+  const r = await fetch("/api/v1/capstone/killchain/verify-evidence", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({})
+  });
+  const v = await r.json();
+  document.getElementById("kcHash").textContent = v.valid ? "VERIFIED OK" : "TAMPERED";
+}
+async function resetKillChain() {
+  await fetch("/api/v1/capstone/killchain/reset", { method: "POST" });
+  await loadKillChain();
+}
+loadKillChain();
 
 async function loadCapstoneRecon() {
   try {

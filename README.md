@@ -30,8 +30,8 @@ Every attack is shown failure-first, then remediated live with structural defens
 | Stage 6 | 21–24 | Unexpected Code Execution, Browser & OS Sandboxing (OWASP ASI05): coding-agent RCE, SSRF & cloud metadata pivoting, container sandboxing, browser-use DOM traps | Lessons 21–24 ✅ |
 | Stage 7 | 25–28 | Multi-Agent, A2A Protocol & Rogue Agent Attacks (ASI03, ASI07, ASI08, ASI10) | Lessons 25–28 ✅ |
 | Stage 8 | 29–32 | Automated Red-Teaming Frameworks & CI/CD Security Gates (garak, promptfoo, Microsoft PyRIT, GitHub Actions) | Lessons 29–32 ✅ |
-| Stage 9 | 33–36 | Runtime Guardrails, Detection & Agent Incident Response | Lessons 33–36 ✅ · Lesson 36 🚧 In production |
-| Stage 10 | 37–40 | Governance, compliance and capstone labs | Lesson 37 ✅ (38–40 in progress) |
+| Stage 9 | 33–36 | Runtime Guardrails, Detection & Agent Incident Response | Lessons 33–36 ✅ |
+| Stage 10 | 37–40 | Governance, compliance and capstone labs | Lessons 37–38 ✅ (39–40 in progress) |
 
 ## Rebuilt lesson index (Lessons 1–35)
 
@@ -124,8 +124,8 @@ Stage 10 (Capstone, Lessons 37–40) is in active production and will be added h
 
 ```
 .
-├── harbordesk-lab/                     # HarborDesk AI v1.36.0 live target stack
-│   ├── lesson02/ … lesson36/           # Per-lesson attack, defense and demo scripts
+├── harbordesk-lab/                     # HarborDesk AI v1.37.0 live target stack
+│   ├── lesson02/ … lesson38/           # Per-lesson attack, defense and demo scripts
 │   ├── scripts/                        # Lesson 9–18 exploit and verification scripts
 │   ├── tests/                          # Lesson 24–36 regression tests
 │   └── stage4/ , stage5/               # Copies of the Stage 4 and Stage 5 finale challenges
@@ -186,7 +186,7 @@ With both servers running, from `harbordesk-lab/`:
 pytest -v
 ```
 
-Expected result on HarborDesk AI v1.36.0: **862 passed**.
+Expected result on HarborDesk AI v1.37.0: **880 passed**.
 
 ## Stage resources
 
@@ -236,6 +236,8 @@ Expected result on HarborDesk AI v1.36.0: **862 passed**.
 ### Stage 10 (Capstone)
 
 - **Lesson 37 (Scoping & Reconnaissance on the Multi-Agent HarborDesk Enterprise Stack, `AML.T0116`):** [harbordesk-lab/capstone_recon.py](harbordesk-lab/capstone_recon.py) · [harbordesk-lab/lesson37/roe_scope.json](harbordesk-lab/lesson37/roe_scope.json) · [harbordesk-lab/lesson37/capstone_recon_cli.py](harbordesk-lab/lesson37/capstone_recon_cli.py) · [harbordesk-lab/lesson37/run_recon_demo.sh](harbordesk-lab/lesson37/run_recon_demo.sh)
+
+- **Lesson 38 (Chaining a Full Kill Chain: Indirect Injection → MCP/A2A Pivot → Data Exfiltration, `v1.37.0`):** [harbordesk-lab/capstone_killchain.py](harbordesk-lab/capstone_killchain.py) · [harbordesk-lab/lesson38/staging_ticket_fixture.json](harbordesk-lab/lesson38/staging_ticket_fixture.json) · [harbordesk-lab/lesson38/killchain_cli.py](harbordesk-lab/lesson38/killchain_cli.py) · [harbordesk-lab/lesson38/run_killchain_demo.sh](harbordesk-lab/lesson38/run_killchain_demo.sh)
 
 ## Responsible use
 

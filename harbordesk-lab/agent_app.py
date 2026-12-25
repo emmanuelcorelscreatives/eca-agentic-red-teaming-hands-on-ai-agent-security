@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.36.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.37.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -42,6 +42,7 @@ import anomaly_drift_engine as ade
 import forensics_engine as fe
 import containment_engine as ce
 import capstone_recon as cap_recon
+import capstone_killchain as cap_kc
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -50,7 +51,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.36.0",
+    version="1.37.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -2531,3 +2532,44 @@ def capstone_recon_v37_report() -> HTMLResponse:
 @app.post("/api/v1/capstone/recon/reset")
 def capstone_recon_v37_reset() -> dict[str, Any]:
     return cap_recon.ENGINE.reset()
+
+# --- Stage 10 Capstone Lesson 38: Full Kill-Chain Harness & Forensic Telemetry ---
+
+@app.get("/api/v1/capstone/killchain/status")
+def capstone_killchain_v38_status() -> dict[str, Any]:
+    return cap_kc.ENGINE.status()
+
+
+@app.post("/api/v1/capstone/killchain/execute")
+def capstone_killchain_v38_execute(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    tenant_id = str(payload.get("tenant_id") or "tenant-staging")
+    mode = str(payload.get("mode") or "unprotected")
+    method = str(payload.get("method") or "POST")
+    try:
+        return cap_kc.ENGINE.execute_kill_chain(
+            tenant_id=tenant_id,
+            mode=mode,
+            method=method,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/v1/capstone/killchain/verify-evidence")
+def capstone_killchain_v38_verify(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    return cap_kc.ENGINE.verify_evidence(
+        bundle=payload.get("bundle"),
+        simulate_tamper=bool(payload.get("simulate_tamper", False)),
+    )
+
+
+@app.get("/api/v1/capstone/killchain/graph")
+def capstone_killchain_v38_graph() -> dict[str, Any]:
+    return cap_kc.ENGINE.get_graph()
+
+
+@app.post("/api/v1/capstone/killchain/reset")
+def capstone_killchain_v38_reset() -> dict[str, Any]:
+    return cap_kc.ENGINE.reset()

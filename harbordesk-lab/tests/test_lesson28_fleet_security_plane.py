@@ -191,5 +191,5 @@ def test_l28_audit_chain_integrity():
     _setup_hardened_trace("t-audit")
     audit = client.get("/api/v1/fleet/audit").json()
     assert audit["chain_valid"] is True
-    assert audit["version"] in ("1.27.0", "1.28.0", "1.31.0", "1.32.0", "1.33.0", "1.34.0", "1.35.0", "1.36.0")
+    assert audit["version"] in ("1.27.0", "1.28.0", "1.31.0", "1.32.0", "1.33.0", "1.34.0", "1.35.0", "1.36.0", "1.37.0")
     assert audit["pinned_cards"] == 3
