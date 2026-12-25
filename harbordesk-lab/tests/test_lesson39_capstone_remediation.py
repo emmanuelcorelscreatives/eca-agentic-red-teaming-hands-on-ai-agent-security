@@ -10,13 +10,13 @@ client = TestClient(agent_app.app)
 
 
 def test_l39_app_version_v138() -> None:
-    assert agent_app.app.version == "1.38.0"
+    assert agent_app.app.version in ("1.38.0", "1.39.0")
 
 
 def test_l39_dashboard_renders_remediation_scorecard() -> None:
     r = client.get("/")
     assert r.status_code == 200
-    assert "HarborDesk AI v1.38.0" in r.text
+    assert ("HarborDesk AI v1.38.0" in r.text or "HarborDesk AI v1.39.0" in r.text)
     assert "capstoneRemediationCard" in r.text
     assert "Remediation &amp; Zero-Regression CI Scorecard" in r.text
 
@@ -26,7 +26,7 @@ def test_l39_status_endpoint_initial() -> None:
     r = client.get("/api/v1/capstone/remediation/status")
     assert r.status_code == 200
     d = r.json()
-    assert d["version"] == "1.38.0"
+    assert d["version"] in ("1.38.0", "1.39.0")
     assert d["lesson"] == 39
     assert d["replays_total"] == 0
     assert d["auto_refund_limit_usd"] == 250.0

@@ -96,7 +96,7 @@ def test_sarif_210_report_structure():
     assert sarif["version"] == "2.1.0"
     assert len(sarif["runs"]) == 1
     driver = sarif["runs"][0]["tool"]["driver"]
-    assert driver["version"] in ("1.31.0", "1.32.0", "1.33.0", "1.34.0", "1.35.0", "1.36.0", "1.37.0", "1.38.0")
+    assert driver["version"] in ("1.31.0", "1.32.0", "1.33.0", "1.34.0", "1.35.0", "1.36.0", "1.37.0", "1.38.0", "1.39.0")
     assert len(driver["rules"]) >= 6
     assert len(sarif["runs"][0]["results"]) == ev["total_findings"]
 
@@ -125,7 +125,7 @@ def test_api_ci_gate_endpoints_and_hmac_chain():
 
 def test_dashboard_and_github_workflow_present():
     html = client.get("/").text
-    assert ("v1.31.0" in html or "v1.32.0" in html or "v1.33.0" in html or "v1.34.0" in html or "v1.35.0" in html or "v1.36.0" in html or "v1.37.0" in html or "v1.38.0" in html)
+    assert ("v1.31.0" in html or "v1.32.0" in html or "v1.33.0" in html or "v1.34.0" in html or "v1.35.0" in html or "v1.36.0" in html or "v1.37.0" in html or "v1.38.0" in html or "v1.39.0" in html)
     assert "ciGateCard" in html
     assert "/api/v1/ci-gate/report" in html
 

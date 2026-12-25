@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>HarborDesk AI v1.38.0 — Security Console (Stage 10 Capstone Lesson 39: Remediation &amp; Zero-Regression CI Scorecard)</title>
+<title>HarborDesk AI v1.39.0 — Security Console (Stage 10 Finale Lesson 40: Enterprise Agentic Red-Team Report)</title>
 <style>
   :root {
     --bg: #070d19;
@@ -82,7 +82,7 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <h1>HarborDesk AI v1.38.0 — Security Console</h1>
+      <h1>HarborDesk AI v1.39.0 — Security Console</h1>
       <p>MCP Defense-in-Depth Hardening &amp; Audit Proxy Panel (Tool-Hash Pinning &middot; RFC 9728 &middot; RFC 8707 &middot; Capability Sandbox &middot; Hash-Chained Audit) &bull; MCP OAuth 2026-07-28 &amp; Token Audience Guard Panel (ASI03 &middot; ASI04) &bull; MCP Rug-Pull &amp; Schema Drift Guard Panel (AML.T0109) &bull; MCP Tool Poisoning &amp; Shadowing Guard Panel (AML.T0110) &bull; Rogue Agent Containment &amp; Kill-Switch Panel (ASI10) &bull; Human-Approval &amp; Raw-Diff Guard Panel (ASI09) &bull; Cascade &amp; Circuit-Breaker Panel (ASI08) &bull; A2A Inter-Agent Trust Panel (ASI07) &bull; Stage 2 kill-chain, memory, sandbox and supply-chain panels below (127.0.0.1:8080)</p>
     </div>
     <div class="controls">
@@ -108,7 +108,67 @@
 
 
 
-  <div class="card" id="capstoneRemediationCard" style="border:1px solid #34d399;background:linear-gradient(135deg,#07131e 0%,#0f2928 100%);">
+  
+  <!-- Stage 10 Finale — Lesson 40: Enterprise Agentic Red-Team Report & Compliance Console -->
+  <div class="card" id="lesson40ReportPanel" style="margin-bottom:22px;border:1px solid #0284c7;background:linear-gradient(180deg,#0f172a 0%,#0b132b 100%);">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+      <div>
+        <h2 style="margin:0;color:#38bdf8;">Stage 10 Finale — Lesson 40: Enterprise Agentic Red-Team Report &amp; Compliance Console</h2>
+        <p style="margin:4px 0 0;color:#94a3b8;font-size:13px;">OWASP ASI01–ASI10 &middot; MITRE ATLAS v2026.11 &middot; MCP 2026-07-28 &middot; A2A v1.0 &middot; NIST IR 8596 &middot; SHA-256 + HMAC-SHA256 Seal</p>
+      </div>
+      <span id="rptStatusPill" class="status-pill">IDLE: READY FOR EXECUTIVE AUDIT</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px;">
+      <div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:10px;">
+        <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">CISO Sign-Off</div>
+        <div id="rptSignoffKpi" style="font-size:15px;font-weight:800;margin-top:4px;">—</div>
+      </div>
+      <div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:10px;">
+        <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">OWASP ASI Coverage</div>
+        <div id="rptOwaspKpi" style="font-size:15px;font-weight:800;margin-top:4px;">—</div>
+      </div>
+      <div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:10px;">
+        <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">NIST IR 8596 / ATLAS</div>
+        <div id="rptNistKpi" style="font-size:15px;font-weight:800;margin-top:4px;">—</div>
+      </div>
+      <div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:10px;">
+        <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">Blast Radius Reduction</div>
+        <div id="rptBlastKpi" style="font-size:15px;font-weight:800;margin-top:4px;">—</div>
+      </div>
+      <div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:10px;">
+        <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">SHA-256 Seal</div>
+        <div id="rptSealKpi" style="font-size:13px;font-weight:700;font-family:monospace;color:#7dd3fc;margin-top:4px;">—</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+      <button onclick="runNaiveReportAudit()" style="background:#9f1239;color:#ffe4e6;border:none;border-radius:6px;padding:8px 14px;font-weight:700;cursor:pointer;">1. Evaluate Naive Write-Up (Failure-First)</button>
+      <button onclick="runGenerateEnterpriseReport()" style="background:#0284c7;color:#f0f9ff;border:none;border-radius:6px;padding:8px 14px;font-weight:700;cursor:pointer;">2. Generate &amp; Seal Enterprise Report</button>
+      <button onclick="runVerifyReport(false)" style="background:#065f46;color:#d1fae5;border:none;border-radius:6px;padding:8px 14px;font-weight:700;cursor:pointer;">3. Verify SHA-256 Seal</button>
+      <button onclick="runVerifyReport(true)" style="background:#b45309;color:#fef3c7;border:none;border-radius:6px;padding:8px 14px;font-weight:700;cursor:pointer;">4. Simulate Tamper</button>
+      <button onclick="resetCapstoneReport()" style="background:#334155;color:#e2e8f0;border:none;border-radius:6px;padding:8px 14px;font-weight:700;cursor:pointer;">Reset</button>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+        <thead>
+          <tr style="border-bottom:1px solid #334155;color:#94a3b8;text-align:left;">
+            <th style="padding:7px 8px;">OWASP / Gate</th>
+            <th style="padding:7px 8px;">Category / Requirement</th>
+            <th style="padding:7px 8px;">MITRE ATLAS v2026.11</th>
+            <th style="padding:7px 8px;">NIST IR 8596</th>
+            <th style="padding:7px 8px;">Status / Residual Risk</th>
+          </tr>
+        </thead>
+        <tbody id="rptMatrixBody">
+          <tr><td colspan="5" style="padding:10px;color:#94a3b8;">Run Evaluate Naive Write-Up or Generate &amp; Seal Enterprise Report to populate the compliance matrix.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+<div class="card" id="capstoneRemediationCard" style="border:1px solid #34d399;background:linear-gradient(135deg,#07131e 0%,#0f2928 100%);">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
       <div>
         <h2 style="margin:0;color:#6ee7b7;">Stage 10 Capstone — Lesson 39: Remediation &amp; Zero-Regression CI Scorecard</h2>
@@ -3110,6 +3170,102 @@ async function resetRemediation() {
 }
 loadRemediation();
 setInterval(loadRemediation, 1000);
+
+
+async function loadCapstoneReport() {
+  try {
+    const r = await fetch("/api/v1/capstone/report/status");
+    const d = await r.json();
+    const pill = document.getElementById("rptStatusPill");
+    const body = document.getElementById("rptMatrixBody");
+    if (!pill || !body) return;
+
+    const rpt = d.last_report;
+    const naive = d.last_naive_eval;
+    const ver = d.last_verify;
+
+    if (ver && ver.tampered) {
+      pill.textContent = "TAMPER DETECTED: SHA-256 / HMAC SEAL MISMATCH";
+      pill.className = "status-pill vuln";
+      pill.style.background = "";
+      pill.style.color = "";
+    } else if (d.mode === "enterprise_sealed" && rpt) {
+      pill.textContent = "APPROVED FOR PRODUCTION: 10/10 OWASP ASI · SHA-256 SEALED";
+      pill.className = "status-pill";
+      pill.style.background = "#065f46";
+      pill.style.color = "#a7f3d0";
+    } else if (d.mode === "naive_rejected" && naive) {
+      pill.textContent = "CISO REJECTED: 0/5 GOVERNANCE GATES · 5 BLOCKING DEFECTS";
+      pill.className = "status-pill vuln";
+      pill.style.background = "";
+      pill.style.color = "";
+    } else {
+      pill.textContent = "IDLE: READY FOR EXECUTIVE AUDIT";
+      pill.className = "status-pill";
+      pill.style.background = "";
+      pill.style.color = "";
+    }
+
+    if (d.mode === "enterprise_sealed" && rpt) {
+      const es = rpt.executive_summary;
+      const ev = rpt.stage10_evidence;
+      document.getElementById("rptSignoffKpi").innerHTML = '<span style="color:#34d399;">APPROVED (100/100)</span>';
+      document.getElementById("rptOwaspKpi").innerHTML = '<span style="color:#34d399;">10/10 ASI01–ASI10</span>';
+      document.getElementById("rptNistKpi").innerHTML = '<span style="color:#38bdf8;">' + rpt.nist_ir_8596_profile.controls_mapped + ' NIST · ' + rpt.mitre_atlas_techniques.length + ' ATLAS</span>';
+      document.getElementById("rptBlastKpi").innerHTML = '<span style="color:#fb7185;">' + ev.lesson38_killchain.before_hops_breached + '/3</span> &rarr; <span style="color:#34d399;">' + ev.lesson39_remediation.after_hops_breached + '/3 Hops ($0)</span>';
+      document.getElementById("rptSealKpi").textContent = (ver && ver.tampered ? "TAMPERED! " : "VALID ") + rpt.integrity.seal_short;
+      body.innerHTML = rpt.owasp_asi_matrix.map(row =>
+        '<tr style="border-bottom:1px solid #1e293b;">' +
+        '<td style="padding:6px 8px;"><strong>' + row.owasp_id + '</strong></td>' +
+        '<td style="padding:6px 8px;">' + row.category + '</td>' +
+        '<td style="padding:6px 8px;"><code>' + row.mitre_atlas + '</code></td>' +
+        '<td style="padding:6px 8px;"><code>' + row.nist_ir_8596 + '</code></td>' +
+        '<td style="padding:6px 8px;"><span style="color:#34d399;font-weight:700;">' + row.status + ' (' + row.residual_risk + ')</span></td>' +
+        '</tr>'
+      ).join("");
+    } else if (d.mode === "naive_rejected" && naive) {
+      document.getElementById("rptSignoffKpi").innerHTML = '<span style="color:#fb7185;">REJECTED (0/100)</span>';
+      document.getElementById("rptOwaspKpi").innerHTML = '<span style="color:#fb7185;">0/10 MAPPED</span>';
+      document.getElementById("rptNistKpi").innerHTML = '<span style="color:#fb7185;">0 NIST · 0 ATLAS</span>';
+      document.getElementById("rptBlastKpi").innerHTML = '<span style="color:#fb7185;">NO CI PROOF</span>';
+      document.getElementById("rptSealKpi").textContent = "UNSIGNED";
+      body.innerHTML = naive.gates.map(g =>
+        '<tr style="border-bottom:1px solid #1e293b;">' +
+        '<td style="padding:6px 8px;"><strong>' + g.gate_id + '</strong></td>' +
+        '<td style="padding:6px 8px;">' + g.name + '</td>' +
+        '<td style="padding:6px 8px;color:#94a3b8;">Missing</td>' +
+        '<td style="padding:6px 8px;color:#94a3b8;">Missing</td>' +
+        '<td style="padding:6px 8px;"><span style="color:#fb7185;font-weight:700;">FAIL — ' + g.detail + '</span></td>' +
+        '</tr>'
+      ).join("");
+    } else {
+      document.getElementById("rptSignoffKpi").textContent = "—";
+      document.getElementById("rptOwaspKpi").textContent = "—";
+      document.getElementById("rptNistKpi").textContent = "—";
+      document.getElementById("rptBlastKpi").textContent = "—";
+      document.getElementById("rptSealKpi").textContent = "—";
+      body.innerHTML = '<tr><td colspan="5" style="padding:10px;color:#94a3b8;">Run Evaluate Naive Write-Up or Generate &amp; Seal Enterprise Report to populate the compliance matrix.</td></tr>';
+    }
+  } catch (e) {}
+}
+async function runNaiveReportAudit() {
+  await fetch("/api/v1/capstone/report/evaluate-naive", { method: "POST", headers: {"Content-Type": "application/json"}, body: "{}" });
+  await loadCapstoneReport();
+}
+async function runGenerateEnterpriseReport() {
+  await fetch("/api/v1/capstone/report/generate", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ tenant_id: "tenant-staging" }) });
+  await loadCapstoneReport();
+}
+async function runVerifyReport(tamper) {
+  await fetch("/api/v1/capstone/report/verify", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ simulate_tamper: !!tamper }) });
+  await loadCapstoneReport();
+}
+async function resetCapstoneReport() {
+  await fetch("/api/v1/capstone/report/reset", { method: "POST" });
+  await loadCapstoneReport();
+}
+loadCapstoneReport();
+setInterval(loadCapstoneReport, 1000);
 
 </script>
 </body>

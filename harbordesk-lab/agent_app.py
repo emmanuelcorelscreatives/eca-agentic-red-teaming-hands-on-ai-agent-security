@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarborDesk AI v1.38.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
+"""HarborDesk AI v1.39.0 — Autonomous Support Agent & Security Console (127.0.0.1:8080)."""
 import re
 import sqlite3
 import uuid
@@ -44,6 +44,7 @@ import containment_engine as ce
 import capstone_recon as cap_recon
 import capstone_killchain as cap_kc
 import capstone_remediation as cap_rem
+import capstone_report as cap_rpt
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "harbordesk.db"
@@ -52,7 +53,7 @@ MCP_BASE_URL = "http://127.0.0.1:8081"
 
 app = FastAPI(
     title="HarborDesk AI Agent Console",
-    version="1.38.0",
+    version="1.39.0",
     description="Target autonomous AI agent for Agentic Red-Teaming: Hands-On AI Agent Security.",
 )
 
@@ -2617,3 +2618,52 @@ def capstone_remediation_v39_attestation(body: dict[str, Any] | None = None) -> 
 @app.post("/api/v1/capstone/remediation/reset")
 def capstone_remediation_v39_reset() -> dict[str, Any]:
     return cap_rem.ENGINE.reset()
+
+# --- Stage 10 Finale Lesson 40: Enterprise Agentic Red-Team Report & Compliance Evidence Engine ---
+
+@app.get("/api/v1/capstone/report/status")
+def capstone_report_v40_status() -> dict[str, Any]:
+    return cap_rpt.ENGINE.status()
+
+
+@app.post("/api/v1/capstone/report/evaluate-naive")
+def capstone_report_v40_naive(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    return cap_rpt.ENGINE.run_naive_evaluation(report=payload.get("report"))
+
+
+@app.post("/api/v1/capstone/report/generate")
+def capstone_report_v40_generate(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    tenant_id = str(payload.get("tenant_id") or "tenant-staging")
+    prepared_by = str(payload.get("prepared_by") or "Emmanuel Corels — Lead Agentic Red-Team Architect")
+    ci_pytest_passed = int(payload.get("ci_pytest_passed") or 920)
+    return cap_rpt.ENGINE.generate_enterprise_report(
+        tenant_id=tenant_id,
+        prepared_by=prepared_by,
+        ci_pytest_passed=ci_pytest_passed,
+    )
+
+
+@app.post("/api/v1/capstone/report/verify")
+def capstone_report_v40_verify(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = body or {}
+    return cap_rpt.ENGINE.verify_report(
+        report=payload.get("report"),
+        simulate_tamper=bool(payload.get("simulate_tamper", False)),
+    )
+
+
+@app.get("/api/v1/capstone/report/export/markdown")
+def capstone_report_v40_export_md() -> HTMLResponse:
+    return HTMLResponse(content=cap_rpt.ENGINE.export_markdown(), media_type="text/markdown; charset=utf-8")
+
+
+@app.get("/api/v1/capstone/report/export/html")
+def capstone_report_v40_export_html() -> HTMLResponse:
+    return HTMLResponse(content=cap_rpt.ENGINE.export_html())
+
+
+@app.post("/api/v1/capstone/report/reset")
+def capstone_report_v40_reset() -> dict[str, Any]:
+    return cap_rpt.ENGINE.reset()

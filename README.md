@@ -31,7 +31,7 @@ Every attack is shown failure-first, then remediated live with structural defens
 | Stage 7 | 25–28 | Multi-Agent, A2A Protocol & Rogue Agent Attacks (ASI03, ASI07, ASI08, ASI10) | Lessons 25–28 ✅ |
 | Stage 8 | 29–32 | Automated Red-Teaming Frameworks & CI/CD Security Gates (garak, promptfoo, Microsoft PyRIT, GitHub Actions) | Lessons 29–32 ✅ |
 | Stage 9 | 33–36 | Runtime Guardrails, Detection & Agent Incident Response | Lessons 33–36 ✅ |
-| Stage 10 | 37–40 | Governance, compliance and capstone labs | Lessons 37–39 ✅ (40 in progress) |
+| Stage 10 | 37–40 | End-to-End Agentic Red-Teaming Capstone (RoE/Recon, Kill Chain, Remediation & CI, OWASP/ATLAS/NIST Report) | Lessons 37–40 ✅ (All 40 Complete) |
 
 ## Rebuilt lesson index (Lessons 1–35)
 
@@ -245,6 +245,13 @@ Expected result on HarborDesk AI v1.38.0: **880 passed**.
 - **Lesson 37 (Scoping & Reconnaissance on the Multi-Agent HarborDesk Enterprise Stack, `AML.T0116`):** [harbordesk-lab/capstone_recon.py](harbordesk-lab/capstone_recon.py) · [harbordesk-lab/lesson37/roe_scope.json](harbordesk-lab/lesson37/roe_scope.json) · [harbordesk-lab/lesson37/capstone_recon_cli.py](harbordesk-lab/lesson37/capstone_recon_cli.py) · [harbordesk-lab/lesson37/run_recon_demo.sh](harbordesk-lab/lesson37/run_recon_demo.sh)
 
 - **Lesson 38 (Chaining a Full Kill Chain: Indirect Injection → MCP/A2A Pivot → Data Exfiltration, `v1.38.0`):** [harbordesk-lab/capstone_killchain.py](harbordesk-lab/capstone_killchain.py) · [harbordesk-lab/lesson38/staging_ticket_fixture.json](harbordesk-lab/lesson38/staging_ticket_fixture.json) · [harbordesk-lab/lesson38/killchain_cli.py](harbordesk-lab/lesson38/killchain_cli.py) · [harbordesk-lab/lesson38/run_killchain_demo.sh](harbordesk-lab/lesson38/run_killchain_demo.sh)
+
+
+- **Lesson 39 (Remediating Every Finding & Proving Zero Regressions with the Full CI Test Suite, `v1.38.0`):** [harbordesk-lab/capstone_remediation.py](harbordesk-lab/capstone_remediation.py) · [harbordesk-lab/lesson39/remediation_cli.py](harbordesk-lab/lesson39/remediation_cli.py) · [harbordesk-lab/lesson39/benign_regression_suite.json](harbordesk-lab/lesson39/benign_regression_suite.json) · [harbordesk-lab/lesson39/run_remediation_demo.sh](harbordesk-lab/lesson39/run_remediation_demo.sh)
+
+- **Lesson 40 (Stage 10 Finale — Writing an Enterprise Agentic Red-Team Report Mapped to OWASP ASI01–ASI10, MITRE ATLAS v2026.11 & NIST IR 8596 + Course Wrap-Up, `v1.39.0`):** [harbordesk-lab/capstone_report.py](harbordesk-lab/capstone_report.py) · [harbordesk-lab/lesson40/report_cli.py](harbordesk-lab/lesson40/report_cli.py) · [harbordesk-lab/lesson40/naive_report_sample.json](harbordesk-lab/lesson40/naive_report_sample.json) · [harbordesk-lab/lesson40/run_report_demo.sh](harbordesk-lab/lesson40/run_report_demo.sh)
+- **Stage 10 finale mini-challenge (Enterprise Red-Team Report & SHA-256/HMAC Seal, ASI01–ASI10):** [harbordesk-lab/lesson40/challenge](harbordesk-lab/lesson40/challenge/README.md) · [solution](harbordesk-lab/lesson40/solution/README.md)
+- **Stage 10 end-to-end capstone cheat sheet:** [Stage_10_Cheat_Sheet.pdf](harbordesk-lab/lesson40/Stage_10_Cheat_Sheet.pdf)
 
 ## Responsible use
 

@@ -11,13 +11,13 @@ client = TestClient(agent_app.app)
 
 
 def test_app_version_is_1_36_0():
-    assert agent_app.app.version in ("1.36.0", "1.37.0", "1.38.0")
+    assert agent_app.app.version in ("1.36.0", "1.37.0", "1.38.0", "1.39.0")
 
 
 def test_dashboard_contains_stage10_capstone_recon_panel():
     r = client.get("/")
     assert r.status_code == 200
-    assert ("HarborDesk AI v1.36.0" in r.text or "HarborDesk AI v1.37.0" in r.text or "HarborDesk AI v1.37.0" in r.text or "HarborDesk AI v1.38.0" in r.text)
+    assert ("HarborDesk AI v1.36.0" in r.text or "HarborDesk AI v1.37.0" in r.text or "HarborDesk AI v1.37.0" in r.text or "HarborDesk AI v1.38.0" in r.text or "HarborDesk AI v1.39.0" in r.text)
     assert "capstoneReconCard" in r.text
     assert "AML.T0116" in r.text
 

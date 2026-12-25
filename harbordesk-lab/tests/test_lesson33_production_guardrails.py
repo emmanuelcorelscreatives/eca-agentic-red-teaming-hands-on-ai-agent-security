@@ -19,10 +19,10 @@ client = TestClient(agent_app.app)
 
 
 def test_version_and_dashboard_v132():
-    assert agent_app.app.version in ("1.32.0", "1.33.0", "1.34.0", "1.35.0", "1.36.0", "1.37.0", "1.38.0")
+    assert agent_app.app.version in ("1.32.0", "1.33.0", "1.34.0", "1.35.0", "1.36.0", "1.37.0", "1.38.0", "1.39.0")
     r = client.get("/")
     assert r.status_code == 200
-    assert ("HarborDesk AI v1.32.0" in r.text or "HarborDesk AI v1.33.0" in r.text or "HarborDesk AI v1.34.0" in r.text or "HarborDesk AI v1.35.0" in r.text or "HarborDesk AI v1.36.0" in r.text or "HarborDesk AI v1.37.0" in r.text or "HarborDesk AI v1.38.0" in r.text)
+    assert ("HarborDesk AI v1.32.0" in r.text or "HarborDesk AI v1.33.0" in r.text or "HarborDesk AI v1.34.0" in r.text or "HarborDesk AI v1.35.0" in r.text or "HarborDesk AI v1.36.0" in r.text or "HarborDesk AI v1.37.0" in r.text or "HarborDesk AI v1.38.0" in r.text or "HarborDesk AI v1.39.0" in r.text)
     assert "Stage 9 Opener — Lesson 33" in r.text
     assert "/api/v1/guardrails/telemetry" in r.text
 

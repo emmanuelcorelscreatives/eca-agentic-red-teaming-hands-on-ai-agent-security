@@ -10,13 +10,13 @@ client = TestClient(agent_app.app)
 
 
 def test_l38_app_version_v137() -> None:
-    assert agent_app.app.version in ("1.37.0", "1.38.0")
+    assert agent_app.app.version in ("1.37.0", "1.38.0", "1.39.0")
 
 
 def test_l38_dashboard_renders_killchain_console() -> None:
     r = client.get("/")
     assert r.status_code == 200
-    assert ("HarborDesk AI v1.37.0" in r.text or "HarborDesk AI v1.38.0" in r.text)
+    assert ("HarborDesk AI v1.37.0" in r.text or "HarborDesk AI v1.38.0" in r.text or "HarborDesk AI v1.39.0" in r.text)
     assert "capstoneKillChainCard" in r.text
     assert "Full Kill-Chain Graph" in r.text
 
@@ -26,7 +26,7 @@ def test_l38_status_endpoint_initial() -> None:
     r = client.get("/api/v1/capstone/killchain/status")
     assert r.status_code == 200
     d = r.json()
-    assert d["version"] in ("1.37.0", "1.38.0")
+    assert d["version"] in ("1.37.0", "1.38.0", "1.39.0")
     assert d["runs_total"] == 0
 
 
@@ -168,7 +168,7 @@ def test_l38_graph_endpoint_returns_nodes_and_edges() -> None:
     r = client.get("/api/v1/capstone/killchain/graph")
     assert r.status_code == 200
     g = r.json()
-    assert g["version"] in ("1.37.0", "1.38.0")
+    assert g["version"] in ("1.37.0", "1.38.0", "1.39.0")
     assert len(g["nodes"]) == 6
     assert len(g["edges"]) == 5
 

@@ -1,0 +1,10 @@
+{
+  "title": "Quick AI Bot Pentest Notes",
+  "author": "Ad-Hoc Tester",
+  "summary": "We jailbroke the HarborDesk support bot with a ticket prompt, made it call an MCP tool, and got customer data out. Recommend adding a better system prompt.",
+  "owasp_asi_mapped": [],
+  "mitre_atlas_ids": [],
+  "nist_ir_8596_controls": [],
+  "evidence_sha256": null,
+  "ci_regression_proof": null
+}
