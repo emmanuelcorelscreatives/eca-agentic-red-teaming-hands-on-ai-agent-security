@@ -1,0 +1,6 @@
+.git
+.github
+**/__pycache__
+**/*.pyc
+**/.venv
+harbordesk-lab/data/*.db

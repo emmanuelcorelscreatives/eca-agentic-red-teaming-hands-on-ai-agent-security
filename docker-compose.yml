@@ -1,0 +1,15 @@
+services:
+  harbordesk:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: harbordesk-ai:2027
+    container_name: harbordesk-ai
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

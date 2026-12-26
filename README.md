@@ -42,7 +42,7 @@ Each lesson lists its lab guide (where the lesson has a written guide) and its l
 | # | Lesson | Guide | Lab code |
 |---|---|---|---|
 | 1 | Agentic Threat Modeling & Live HarborDesk AI Lab Setup | [lessons/lesson-01](lessons/lesson-01/README.md) | [harbordesk-lab](harbordesk-lab) |
-| 2 | Direct & Indirect Prompt Injection and Goal Hijacking (ASI01) | [lessons/lesson-02](lessons/lesson-02/README.md) | [harbordesk-lab/lesson02](harbordesk-lab/lesson02) |
+| 2 | Direct & Indirect Prompt Injection and Goal Hijacking (ASI01) | [README](lessons/lesson-02/README.md) · [PDF Guide](lessons/lesson-02/Lesson-02-Lab-Guide-and-Commands.pdf) | [harbordesk-lab/lesson02](harbordesk-lab/lesson02) |
 | 3 | MCP Tool Misuse, Parameter Tampering & Excessive Agency (ASI02) | [lessons/lesson-03](lessons/lesson-03/README.md) | [harbordesk-lab/lesson03](harbordesk-lab/lesson03) |
 | 4 | Identity, Privilege Escalation & Confused Deputy Attacks (ASI03) | [lessons/lesson-04](lessons/lesson-04/README.md) | [harbordesk-lab/lesson04](harbordesk-lab/lesson04) |
 
@@ -154,6 +154,25 @@ Each lesson lists its lab guide (where the lesson has a written guide) and its l
 ```
 
 ## Quickstart
+
+> **Why does HarborDesk AI show `v1.39.0` on `main` when earlier lessons show `v1.1.0`?**  
+> `harbordesk-lab/` evolves cumulatively from Lesson 1 through Lesson 40. Later-lesson tabs and modules appear on `main`, and **every earlier lesson's API routes and scripts (including all Lesson 2 scripts) remain 100% backward-compatible.**
+
+### Option A: Docker (Recommended — Exact Same Python 3.12 & Pinned Modules)
+
+```sh
+git clone https://github.com/emmanuelcorelscreatives/eca-agentic-red-teaming-hands-on-ai-agent-security.git
+cd eca-agentic-red-teaming-hands-on-ai-agent-security
+docker compose up --build
+```
+
+This seeds `data/harbordesk.db` automatically and starts both the MCP Tool Server (`8081`) and HarborDesk AI Agent Orchestrator (`8080`). Run any lesson script inside the container from a second terminal, e.g.:
+
+```sh
+docker exec -it harbordesk-ai python lesson02/direct_injection.py
+```
+
+### Option B: Local Python Virtual Environment
 
 Requirements: Python 3.11+ and `curl`. Everything runs locally on `127.0.0.1`; no API keys, paid models or external services are needed.
 
