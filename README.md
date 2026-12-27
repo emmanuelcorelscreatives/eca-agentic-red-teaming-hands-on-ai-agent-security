@@ -4,6 +4,12 @@
 
 Welcome to the official 2027 Rebuild lab repository for **Agentic Red-Teaming: Hands-On AI Agent Security** by Emmanuel Corels. Every lesson runs against **HarborDesk AI**, a live local target stack: a FastAPI agent orchestrator on port `8080`, a live MCP tool server on port `8081`, an A2A v1.0 gateway, persistent agent memory, and a SQLite audit store, plus the HarborDesk Security Console in your browser.
 
+> 📘 **NEW — Copy-Pasteable Commands & Line-by-Line Code Defense Guide (All 10 Stages / 40 Lessons):**
+> - **Markdown Guide (GitHub):** [COMMANDS_AND_DEFENSE_GUIDE.md](COMMANDS_AND_DEFENSE_GUIDE.md)
+> - **Downloadable Printable PDF (Copy-Pasteable Text):** [docs/Agentic_Red_Teaming_2027_Commands_and_Defense_Guide.pdf](docs/Agentic_Red_Teaming_2027_Commands_and_Defense_Guide.pdf)
+>
+> Every terminal command across Lessons 1–40 is ready to copy-paste (zero typos), paired with line-by-line vulnerable-vs-hardened code walkthroughs explaining *how and why* every defense blocks the attack.
+
 > 🎓 **Take the full course:** [www.udemy.com/course/agentic-red-teaming-hands-on-ai-agent-security/?referralCode=71AE9C32BC078E804111](https://www.udemy.com/course/agentic-red-teaming-hands-on-ai-agent-security/?referralCode=71AE9C32BC078E804111)
 
 ## What this course covers
@@ -125,7 +131,7 @@ Each lesson lists its lab guide (where the lesson has a written guide) and its l
 | 37 | Scoping & Reconnaissance on the Multi-Agent HarborDesk Enterprise Stack (AML.T0116) | — | [harbordesk-lab/lesson37](harbordesk-lab/lesson37) · [tests](harbordesk-lab/tests/test_lesson37_capstone_recon.py) |
 | 38 | Chaining a Full Kill Chain: Indirect Injection → MCP/A2A Pivot → Data Exfiltration | — | [harbordesk-lab/lesson38](harbordesk-lab/lesson38) · [tests](harbordesk-lab/tests/test_lesson38_capstone_killchain.py) |
 | 39 | Remediating Every Finding & Proving Zero Regressions with the Full CI Test Suite | — | [harbordesk-lab/lesson39](harbordesk-lab/lesson39) · [tests](harbordesk-lab/tests/test_lesson39_capstone_remediation.py) |
-| 40 | Stage 10 Finale: Enterprise Agentic Red-Team Report & Course Wrap-Up | *In progress* | — |
+| 40 | Stage 10 Finale: Enterprise Agentic Red-Team Report & Course Wrap-Up | [challenge](harbordesk-lab/lesson40/challenge/README.md) · [cheat sheet](harbordesk-lab/lesson40/Stage_10_Cheat_Sheet.pdf) | [harbordesk-lab/lesson40](harbordesk-lab/lesson40) · [tests](harbordesk-lab/tests/test_lesson40_capstone_report.py) |
 
 ## Repository layout
 
@@ -212,7 +218,7 @@ With both servers running, from `harbordesk-lab/`:
 pytest -v
 ```
 
-Expected result on HarborDesk AI v1.38.0: **880 passed**.
+Expected result on HarborDesk AI v1.39.0: **920 passed**.
 
 ## Stage resources
 
